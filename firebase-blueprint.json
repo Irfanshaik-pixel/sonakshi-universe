@@ -1,0 +1,680 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator record granting content curation and moderation privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt"]
+    },
+    "InvitePass": {
+      "title": "InvitePass",
+      "description": "Server-verified invitation code created by an admin to grant invited contributor access.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "label", "active", "createdBy", "createdAt"]
+    },
+    "VisitorAccess": {
+      "title": "VisitorAccess",
+      "description": "Private visitor/contributor access profile, role separation, and approval status. Contains PII (email) and is strictly restricted to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "relationship": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["contributor", "recipient"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "revoked"]
+        },
+        "inviteCodeUsed": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "relationship",
+        "role",
+        "status",
+        "inviteCodeUsed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BirthdayWish": {
+      "title": "BirthdayWish",
+      "description": "Invited contributor birthday letter, wish, shared memory, optional surprise, photos, and video wish requiring admin approval.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "relationship": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "messageType": {
+          "type": "string",
+          "enum": ["letter", "video"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "birthdayWish": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "sharedMemory": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "optionalSurprise": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "photoUrls": {
+          "type": "string",
+          "description": "Bounded Firestore list of up to 4 HTTPS photograph URLs"
+        },
+        "photoCaptions": {
+          "type": "string",
+          "description": "Bounded Firestore list of up to 4 short photograph captions"
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "contributorId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorName",
+        "relationship",
+        "messageType",
+        "title",
+        "body",
+        "birthdayWish",
+        "sharedMemory",
+        "optionalSurprise",
+        "photoUrls",
+        "photoCaptions",
+        "videoUrl",
+        "thumbnailUrl",
+        "contributorId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContributorEntry": {
+      "title": "ContributorEntry",
+      "description": "Individual profile and contribution record for The People in Her Sky (11 named contributors plus optional additions).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "relationship": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "starLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "letter": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 3500
+        },
+        "birthdayWish": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "sharedMemory": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "optionalSurprise": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "photoUrls": {
+          "type": "string",
+          "description": "Bounded Firestore list of up to 4 HTTPS photograph URLs"
+        },
+        "photoCaptions": {
+          "type": "string",
+          "description": "Bounded Firestore list of up to 4 short photograph captions"
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "orderIndex": {
+          "type": "integer"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "relationship",
+        "starLabel",
+        "letter",
+        "birthdayWish",
+        "sharedMemory",
+        "optionalSurprise",
+        "photoUrls",
+        "photoCaptions",
+        "videoUrl",
+        "orderIndex",
+        "isPublished",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Curated photograph or video asset with category, chapter binding, caption, date, and publish state managed by admins.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "sonakshi_portraits",
+            "sonakshi_candid",
+            "sonakshi_irfan",
+            "cricket_photos",
+            "cricket_videos",
+            "bunny_gift",
+            "first_date",
+            "diary_making",
+            "ash_photos",
+            "friends_photos",
+            "friends_videos",
+            "birthday_montage"
+          ]
+        },
+        "relatedChapter": {
+          "type": "string",
+          "enum": [
+            "chapter_01",
+            "chapter_02",
+            "chapter_03",
+            "chapter_04",
+            "chapter_05",
+            "chapter_06",
+            "chapter_07",
+            "people"
+          ]
+        },
+        "subSlot": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["landscape", "portrait", "square"]
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "orderIndex": {
+          "type": "integer"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "caption",
+        "category",
+        "relatedChapter",
+        "subSlot",
+        "mediaType",
+        "url",
+        "thumbnailUrl",
+        "aspectRatio",
+        "dateLabel",
+        "location",
+        "orderIndex",
+        "isPublished",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimelineChapter": {
+      "title": "TimelineChapter",
+      "description": "Curated chronological milestone for the life journey or cricket journey sections.",
+      "type": "object",
+      "properties": {
+        "yearLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "narrative": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "enum": ["life", "cricket"]
+        },
+        "mediaUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "orderIndex": {
+          "type": "integer"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "yearLabel",
+        "title",
+        "subtitle",
+        "narrative",
+        "category",
+        "mediaUrl",
+        "orderIndex",
+        "isPublished",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable long-form editorial content blocks (Irfan's letter, birthday film configuration, closing message).",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subtitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "body": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 8000
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "posterUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "title",
+        "subtitle",
+        "body",
+        "signature",
+        "videoUrl",
+        "posterUrl",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ChamberProgress": {
+      "title": "ChamberProgress",
+      "description": "Persisted progression state for The Secret Chamber mystery experience per verified owner, covering main levels and Level 01 puzzle states.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "enteredChamber": {
+          "type": "boolean"
+        },
+        "unlockedLevels": {
+          "type": "array",
+          "description": "Bounded list of up to 5 unlocked integer level IDs (1-5)"
+        },
+        "completedLevels": {
+          "type": "array",
+          "description": "Bounded list of up to 5 completed integer level IDs (1-5)"
+        },
+        "unlockedPuzzleIds": {
+          "type": "array",
+          "description": "Bounded list of up to 5 unlocked integer puzzle IDs (1-5) inside Level 01"
+        },
+        "attemptedPuzzleIds": {
+          "type": "array",
+          "description": "Bounded list of up to 5 attempted/not-yet-solved integer puzzle IDs (1-5)"
+        },
+        "completedPuzzleIds": {
+          "type": "array",
+          "description": "Bounded list of up to 5 solved integer puzzle IDs (1-5) inside Level 01"
+        },
+        "collectedEvidence": {
+          "type": "object",
+          "description": "Bounded map of solved puzzle keys ('1'..'5') to recovered evidence words"
+        },
+        "currentPuzzle": {
+          "type": "integer",
+          "description": "Active or most recently focused Level 01 puzzle ID (1-5)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "enteredChamber",
+        "unlockedLevels",
+        "completedLevels",
+        "unlockedPuzzleIds",
+        "attemptedPuzzleIds",
+        "completedPuzzleIds",
+        "collectedEvidence",
+        "currentPuzzle",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator records managed by the bootstrapped admin."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/InvitePass" },
+      "description": "Server-enforced invitation codes used to approve invited contributor registration."
+    },
+    "/visitors/{uid}": {
+      "schema": { "$ref": "#/entities/VisitorAccess" },
+      "description": "Private visitor/contributor access records storing role separation, approval state, and owner PII."
+    },
+    "/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/BirthdayWish" },
+      "description": "Contributor birthday letters, wishes, shared memories, optional surprises, photos, and video wishes subject to admin approval."
+    },
+    "/contributors/{contributorId}": {
+      "schema": { "$ref": "#/entities/ContributorEntry" },
+      "description": "Individual contributor profile records for The People in Her Sky (11 initial named entries + optional additions)."
+    },
+    "/media_items/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Curated Sonakshi portraits, candids, cricket media, memory photos, and birthday montage items."
+    },
+    "/timeline_chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/TimelineChapter" },
+      "description": "Chronological life and cricket timeline chapters managed by admins."
+    },
+    "/site_content/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Editable editorial content such as Irfan's personal letter and birthday film metadata."
+    },
+    "/chamber_progress/{uid}": {
+      "schema": { "$ref": "#/entities/ChamberProgress" },
+      "description": "Persisted Secret Chamber level unlock and completion state per verified owner."
+    }
+  }
+}

@@ -1,0 +1,517 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'amzadshaik250@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isApprovedVisitor() {
+      return isAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/visitors/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/visitors/$(request.auth.uid)).data.status == 'approved'
+      );
+    }
+
+    function isRecipient() {
+      return isAdmin() || (
+        isVerified() &&
+        exists(/databases/$(database)/documents/visitors/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/visitors/$(request.auth.uid)).data.status == 'approved' &&
+        get(/databases/$(database)/documents/visitors/$(request.auth.uid)).data.role == 'recipient'
+      );
+    }
+
+    function hasValidInvite(code) {
+      return code is string &&
+        code.size() >= 4 &&
+        code.size() <= 64 &&
+        code.matches('^[a-zA-Z0-9_\\-]+$') &&
+        exists(/databases/$(database)/documents/invites/$(code)) &&
+        get(/databases/$(database)/documents/invites/$(code)).data.active == true;
+    }
+
+    function isSafeUrlOrEmpty(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val.size() == 0 || val.matches('^https://.*') || val.matches('^/src/assets/.*'));
+    }
+
+    function isSafeRequiredUrl(val, maxLen) {
+      return val is string &&
+        val.size() >= 1 &&
+        val.size() <= maxLen &&
+        (val.matches('^https://.*') || val.matches('^/src/assets/.*'));
+    }
+
+    function isSafePhotoList(arr) {
+      return arr is list &&
+        arr.size() <= 4 &&
+        (arr.size() < 1 || (arr[0] is string && arr[0].size() <= 600 && arr[0].matches('^https://.*'))) &&
+        (arr.size() < 2 || (arr[1] is string && arr[1].size() <= 600 && arr[1].matches('^https://.*'))) &&
+        (arr.size() < 3 || (arr[2] is string && arr[2].size() <= 600 && arr[2].matches('^https://.*'))) &&
+        (arr.size() < 4 || (arr[3] is string && arr[3].size() <= 600 && arr[3].matches('^https://.*')));
+    }
+
+    function isSafeCaptionList(arr) {
+      return arr is list &&
+        arr.size() <= 4 &&
+        (arr.size() < 1 || (arr[0] is string && arr[0].size() <= 300)) &&
+        (arr.size() < 2 || (arr[1] is string && arr[1].size() <= 300)) &&
+        (arr.size() < 3 || (arr[2] is string && arr[2].size() <= 300)) &&
+        (arr.size() < 4 || (arr[3] is string && arr[3].size() <= 300));
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInvitePass(data) {
+      return data.keys().hasAll(['code', 'label', 'active', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['code', 'label', 'active', 'createdBy', 'createdAt']) &&
+        data.code is string && data.code.size() >= 4 && data.code.size() <= 64 && data.code.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+        data.active is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVisitorAccess(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'relationship', 'role', 'status', 'inviteCodeUsed', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'relationship', 'role', 'status', 'inviteCodeUsed', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.relationship is string && data.relationship.size() >= 1 && data.relationship.size() <= 100 &&
+        data.role in ['contributor', 'recipient'] &&
+        data.status in ['pending', 'approved', 'revoked'] &&
+        data.inviteCodeUsed is string && data.inviteCodeUsed.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBirthdayWish(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorName', 'relationship', 'messageType',
+          'title', 'body', 'birthdayWish', 'sharedMemory', 'optionalSurprise',
+          'photoUrls', 'photoCaptions', 'videoUrl', 'thumbnailUrl',
+          'contributorId', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'authorUid', 'authorName', 'relationship', 'messageType',
+          'title', 'body', 'birthdayWish', 'sharedMemory', 'optionalSurprise',
+          'photoUrls', 'photoCaptions', 'videoUrl', 'thumbnailUrl',
+          'contributorId', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
+        data.relationship is string && data.relationship.size() >= 1 && data.relationship.size() <= 80 &&
+        data.messageType in ['letter', 'video'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 3000 &&
+        data.birthdayWish is string && data.birthdayWish.size() <= 800 &&
+        data.sharedMemory is string && data.sharedMemory.size() <= 2000 &&
+        data.optionalSurprise is string && data.optionalSurprise.size() <= 1500 &&
+        isSafePhotoList(data.photoUrls) &&
+        isSafeCaptionList(data.photoCaptions) &&
+        isSafeUrlOrEmpty(data.videoUrl, 600) &&
+        isSafeUrlOrEmpty(data.thumbnailUrl, 600) &&
+        data.contributorId is string && data.contributorId.size() <= 128 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidContributorEntry(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'relationship', 'starLabel', 'letter',
+          'birthdayWish', 'sharedMemory', 'optionalSurprise',
+          'photoUrls', 'photoCaptions', 'videoUrl', 'orderIndex',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'relationship', 'starLabel', 'letter',
+          'birthdayWish', 'sharedMemory', 'optionalSurprise',
+          'photoUrls', 'photoCaptions', 'videoUrl', 'orderIndex',
+          'isPublished', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.relationship is string && data.relationship.size() <= 100 &&
+        data.starLabel is string && data.starLabel.size() >= 1 && data.starLabel.size() <= 60 &&
+        data.letter is string && data.letter.size() <= 3500 &&
+        data.birthdayWish is string && data.birthdayWish.size() <= 800 &&
+        data.sharedMemory is string && data.sharedMemory.size() <= 2000 &&
+        data.optionalSurprise is string && data.optionalSurprise.size() <= 1500 &&
+        isSafePhotoList(data.photoUrls) &&
+        isSafeCaptionList(data.photoCaptions) &&
+        isSafeUrlOrEmpty(data.videoUrl, 600) &&
+        data.orderIndex is int &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll([
+          'title', 'caption', 'category', 'relatedChapter', 'subSlot',
+          'mediaType', 'url', 'thumbnailUrl', 'aspectRatio',
+          'dateLabel', 'location', 'orderIndex', 'isPublished',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'caption', 'category', 'relatedChapter', 'subSlot',
+          'mediaType', 'url', 'thumbnailUrl', 'aspectRatio',
+          'dateLabel', 'location', 'orderIndex', 'isPublished',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.caption is string && data.caption.size() <= 1000 &&
+        data.category in [
+          'sonakshi_portraits', 'sonakshi_candid', 'sonakshi_irfan',
+          'cricket_photos', 'cricket_videos', 'bunny_gift',
+          'first_date', 'diary_making', 'ash_photos', 'friends_photos',
+          'friends_videos', 'birthday_montage'
+        ] &&
+        data.relatedChapter in [
+          'chapter_01', 'chapter_02', 'chapter_03',
+          'chapter_04', 'chapter_05', 'chapter_06',
+          'chapter_07', 'people'
+        ] &&
+        data.subSlot is string && data.subSlot.size() <= 64 &&
+        data.mediaType in ['image', 'video'] &&
+        isSafeRequiredUrl(data.url, 800) &&
+        isSafeUrlOrEmpty(data.thumbnailUrl, 800) &&
+        data.aspectRatio in ['landscape', 'portrait', 'square'] &&
+        data.dateLabel is string && data.dateLabel.size() <= 60 &&
+        data.location is string && data.location.size() <= 120 &&
+        data.orderIndex is int &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTimelineChapter(data) {
+      return data.keys().hasAll(['yearLabel', 'title', 'subtitle', 'narrative', 'category', 'mediaUrl', 'orderIndex', 'isPublished', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['yearLabel', 'title', 'subtitle', 'narrative', 'category', 'mediaUrl', 'orderIndex', 'isPublished', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.yearLabel is string && data.yearLabel.size() >= 1 && data.yearLabel.size() <= 60 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.subtitle is string && data.subtitle.size() <= 200 &&
+        data.narrative is string && data.narrative.size() >= 1 && data.narrative.size() <= 2000 &&
+        data.category in ['life', 'cricket'] &&
+        isSafeUrlOrEmpty(data.mediaUrl, 800) &&
+        data.orderIndex is int &&
+        data.isPublished is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll(['slug', 'title', 'subtitle', 'body', 'signature', 'videoUrl', 'posterUrl', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['slug', 'title', 'subtitle', 'body', 'signature', 'videoUrl', 'posterUrl', 'updatedBy', 'updatedAt']) &&
+        isValidId(data.slug) && data.slug.size() <= 64 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.subtitle is string && data.subtitle.size() <= 240 &&
+        data.body is string && data.body.size() <= 8000 &&
+        data.signature is string && data.signature.size() <= 120 &&
+        isSafeUrlOrEmpty(data.videoUrl, 800) &&
+        isSafeUrlOrEmpty(data.posterUrl, 800) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChamberLevelList(arr) {
+      return arr is list &&
+        arr.size() <= 5 &&
+        (arr.size() < 1 || (arr[0] is int && arr[0] >= 1 && arr[0] <= 5)) &&
+        (arr.size() < 2 || (arr[1] is int && arr[1] >= 1 && arr[1] <= 5)) &&
+        (arr.size() < 3 || (arr[2] is int && arr[2] >= 1 && arr[2] <= 5)) &&
+        (arr.size() < 4 || (arr[3] is int && arr[3] >= 1 && arr[3] <= 5)) &&
+        (arr.size() < 5 || (arr[4] is int && arr[4] >= 1 && arr[4] <= 5));
+    }
+
+    function isValidEvidenceMap(evidenceMap) {
+      return evidenceMap is map &&
+        evidenceMap.keys().hasOnly(['1', '2', '3', '4', '5']) &&
+        (!('1' in evidenceMap) || (evidenceMap['1'] is string && evidenceMap['1'].size() <= 16)) &&
+        (!('2' in evidenceMap) || (evidenceMap['2'] is string && evidenceMap['2'].size() <= 16)) &&
+        (!('3' in evidenceMap) || (evidenceMap['3'] is string && evidenceMap['3'].size() <= 16)) &&
+        (!('4' in evidenceMap) || (evidenceMap['4'] is string && evidenceMap['4'].size() <= 16)) &&
+        (!('5' in evidenceMap) || (evidenceMap['5'] is string && evidenceMap['5'].size() <= 16));
+    }
+
+    function isValidChamberProgress(data) {
+      return data.keys().hasAll([
+          'uid', 'enteredChamber', 'unlockedLevels', 'completedLevels',
+          'unlockedPuzzleIds', 'attemptedPuzzleIds', 'completedPuzzleIds',
+          'collectedEvidence', 'currentPuzzle', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'enteredChamber', 'unlockedLevels', 'completedLevels',
+          'unlockedPuzzleIds', 'attemptedPuzzleIds', 'completedPuzzleIds',
+          'collectedEvidence', 'currentPuzzle', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.enteredChamber is bool &&
+        isValidChamberLevelList(data.unlockedLevels) &&
+        isValidChamberLevelList(data.completedLevels) &&
+        isValidChamberLevelList(data.unlockedPuzzleIds) &&
+        isValidChamberLevelList(data.attemptedPuzzleIds) &&
+        isValidChamberLevelList(data.completedPuzzleIds) &&
+        isValidEvidenceMap(data.collectedEvidence) &&
+        data.currentPuzzle is int &&
+        data.currentPuzzle >= 1 &&
+        data.currentPuzzle <= 5 &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() && isValidId(uid) && isValidAdminUser(incoming()) &&
+        incoming().uid == uid && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+
+    match /invites/{inviteCode} {
+      allow get: if isValidId(inviteCode) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(inviteCode) && isValidInvitePass(incoming()) &&
+        incoming().code == inviteCode && incoming().createdBy == request.auth.uid && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(inviteCode) && isValidInvitePass(incoming()) &&
+        incoming().code == existing().code && incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['label', 'active']);
+      allow delete: if isAdmin() && isValidId(inviteCode);
+    }
+
+    match /visitors/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isVerified() && isValidVisitorAccess(incoming()) &&
+        incoming().uid == uid &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().role == 'contributor' &&
+            (
+              (incoming().status == 'pending' && incoming().inviteCodeUsed == '') ||
+              (incoming().status == 'approved' && hasValidInvite(incoming().inviteCodeUsed))
+            )
+          )
+        );
+      allow update: if isValidId(uid) && isVerified() && isValidVisitorAccess(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'role', 'relationship', 'displayName', 'updatedAt'])) ||
+          (
+            isOwner(uid) &&
+            incoming().role == existing().role &&
+            existing().status == 'pending' &&
+            incoming().status == 'approved' &&
+            hasValidInvite(incoming().inviteCodeUsed) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'inviteCodeUsed', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // Strict contributor isolation: Contributors may only read/write their own pending wish.
+    match /wishes/{wishId} {
+      allow get: if isValidId(wishId) && isVerified() && (
+        isAdmin() ||
+        (isRecipient() && existing().status == 'approved') ||
+        (isApprovedVisitor() && existing().authorUid == request.auth.uid)
+      );
+      allow list: if isAdmin() ||
+        (isRecipient() && resource.data.status == 'approved') ||
+        (isApprovedVisitor() && resource.data.authorUid == request.auth.uid);
+      allow create: if isValidId(wishId) && isApprovedVisitor() && isValidBirthdayWish(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(wishId) && isApprovedVisitor() && isValidBirthdayWish(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'title', 'body', 'birthdayWish', 'sharedMemory', 'optionalSurprise',
+            'photoUrls', 'photoCaptions', 'relationship', 'messageType', 'videoUrl',
+            'thumbnailUrl', 'contributorId', 'updatedAt'
+          ])) ||
+          (
+            existing().authorUid == request.auth.uid &&
+            existing().status == 'pending' &&
+            incoming().status == 'pending' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'body', 'birthdayWish', 'sharedMemory', 'optionalSurprise',
+              'photoUrls', 'photoCaptions', 'relationship', 'messageType', 'videoUrl',
+              'thumbnailUrl', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(wishId) && (
+        isAdmin() ||
+        (isApprovedVisitor() && existing().authorUid == request.auth.uid && existing().status == 'pending')
+      );
+    }
+
+    match /contributors/{contributorId} {
+      allow get: if isValidId(contributorId) && (isAdmin() || (isRecipient() && existing().isPublished == true));
+      allow list: if isAdmin() || (isRecipient() && resource.data.isPublished == true);
+      allow create: if isValidId(contributorId) && isAdmin() && isValidContributorEntry(incoming()) &&
+        incoming().id == contributorId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(contributorId) && isAdmin() && isValidContributorEntry(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'relationship', 'starLabel', 'letter', 'birthdayWish',
+          'sharedMemory', 'optionalSurprise', 'photoUrls', 'photoCaptions',
+          'videoUrl', 'orderIndex', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isValidId(contributorId) && isAdmin();
+    }
+
+    match /media_items/{mediaId} {
+      allow get: if isValidId(mediaId) && (isAdmin() || (isRecipient() && existing().isPublished == true));
+      allow list: if isAdmin() || (isRecipient() && resource.data.isPublished == true);
+      allow create: if isValidId(mediaId) && isAdmin() && isValidMediaItem(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(mediaId) && isAdmin() && isValidMediaItem(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'caption', 'category', 'relatedChapter', 'subSlot',
+          'mediaType', 'url', 'thumbnailUrl', 'aspectRatio',
+          'dateLabel', 'location', 'orderIndex', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    match /timeline_chapters/{chapterId} {
+      allow get: if isValidId(chapterId) && (isAdmin() || (isRecipient() && existing().isPublished == true));
+      allow list: if isAdmin() || (isRecipient() && resource.data.isPublished == true);
+      allow create: if isValidId(chapterId) && isAdmin() && isValidTimelineChapter(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(chapterId) && isAdmin() && isValidTimelineChapter(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'yearLabel', 'title', 'subtitle', 'narrative', 'category',
+          'mediaUrl', 'orderIndex', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isValidId(chapterId) && isAdmin();
+    }
+
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && (isAdmin() || isRecipient());
+      allow list: if isAdmin() || isRecipient();
+      allow create: if isValidId(docId) && isAdmin() && isValidSiteContent(incoming()) &&
+        incoming().slug == docId &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(docId) && isAdmin() && isValidSiteContent(incoming()) &&
+        incoming().slug == existing().slug &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'body', 'signature', 'videoUrl', 'posterUrl', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+
+    match /chamber_progress/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isOwner(uid) && isRecipient()));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid) && isOwner(uid) && (isAdmin() || isRecipient()) &&
+        isValidChamberProgress(incoming()) &&
+        incoming().uid == uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(uid) && isOwner(uid) && (isAdmin() || isRecipient()) &&
+        isValidChamberProgress(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'enteredChamber', 'unlockedLevels', 'completedLevels',
+          'unlockedPuzzleIds', 'attemptedPuzzleIds', 'completedPuzzleIds',
+          'collectedEvidence', 'currentPuzzle', 'updatedAt'
+        ]);
+      allow delete: if isValidId(uid) && (isAdmin() || (isOwner(uid) && isRecipient()));
+    }
+  }
+}
