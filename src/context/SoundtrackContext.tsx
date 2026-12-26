@@ -43,18 +43,6 @@ interface SoundtrackContextValue {
 
 const SoundtrackContext = createContext<SoundtrackContextValue | undefined>(undefined);
 
-function readStoredPreference(): SoundtrackPreference {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw === 'playing' || raw === 'paused') {
-      return raw;
-    }
-  } catch {
-    // Ignore storage access errors (private browsing / restricted iframes)
-  }
-  return null;
-}
-
 function writeStoredPreference(pref: 'playing' | 'paused'): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, pref);
@@ -96,11 +84,14 @@ function safeSetVolume(audio: HTMLAudioElement, value: number): void {
 }
 
 export function SoundtrackProvider({ children }: { children: ReactNode }) {
-  const initialPref = useMemo(() => readStoredPreference(), []);
-  const initialVolume = useMemo(() => readStoredVolume(), []);
+  // Always start with music enabled when the website opens, even if the user paused or muted it earlier.
+  const initialVolume = useMemo(() => {
+    const stored = readStoredVolume();
+    return stored > 0.02 ? stored : DEFAULT_VOLUME;
+  }, []);
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [preference, setPreference] = useState<SoundtrackPreference>(initialPref);
+  const [preference, setPreference] = useState<SoundtrackPreference>('playing');
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [suspendedByMedia, setSuspendedByMedia] = useState(false);
   const [volume, setVolumeState] = useState<number>(initialVolume);
@@ -111,12 +102,10 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
   const isFadingOutRef = useRef(false);
   const playAttemptInFlightRef = useRef(false);
   const lockScreenActiveRef = useRef(false);
-  const preferenceRef = useRef<SoundtrackPreference>(initialPref);
+  const preferenceRef = useRef<SoundtrackPreference>('playing');
   const suspendedByMediaRef = useRef(false);
   const targetVolumeRef = useRef<number>(initialVolume);
-  const lastAudibleVolumeRef = useRef<number>(
-    initialVolume > 0.02 ? initialVolume : DEFAULT_VOLUME
-  );
+  const lastAudibleVolumeRef = useRef<number>(initialVolume);
 
   const cancelFade = useCallback(() => {
     if (fadeRafRef.current !== null) {
@@ -265,7 +254,7 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const playWithFade = useCallback(
-    (fadeDurationMs: number, persistAsPlaying: boolean, allowWhilePending = false) => {
+    (fadeDurationMs: number, persistAsPlaying: boolean, fromUserGesture = false) => {
       const audio = getOrCreateAudio();
       cancelFade();
 
@@ -289,12 +278,14 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // Prevent overlapping play() calls from rapid pointerdown/touchend/click sequences
-      if (playAttemptInFlightRef.current && !allowWhilePending) {
+      // Prevent overlapping non-gesture play() calls, but NEVER skip a real user gesture
+      // (a user gesture must synchronously call audio.play() to unlock browser autoplay).
+      if (playAttemptInFlightRef.current && !fromUserGesture) {
         return;
       }
 
       // Start from silence for a smooth fade-in (synchronous play() preserves mobile user gesture)
+      audio.muted = false;
       safeSetVolume(audio, 0);
       playAttemptInFlightRef.current = true;
 
@@ -317,9 +308,7 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
               setIsPlaying(false);
               return;
             }
-            if (lockScreenActiveRef.current) {
-              writeStoredPreference('playing');
-            }
+            writeStoredPreference('playing');
             setIsPlaying(true);
             setAutoplayBlocked(false);
             fadeVolume(audio, 0, targetVolumeRef.current, fadeDurationMs);
@@ -333,9 +322,7 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
           });
       } else {
         playAttemptInFlightRef.current = false;
-        if (lockScreenActiveRef.current) {
-          writeStoredPreference('playing');
-        }
+        writeStoredPreference('playing');
         setIsPlaying(true);
         setAutoplayBlocked(false);
         fadeVolume(audio, 0, targetVol, fadeDurationMs);
@@ -402,6 +389,7 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     setSuspendedByMedia(false);
     preferenceRef.current = 'playing';
     setPreference('playing');
+    writeStoredPreference('playing');
 
     const audio = getOrCreateAudio();
     ensureAudibleVolume(audio);
@@ -417,7 +405,7 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    playWithFade(ENTRANCE_FADE_IN_MS, false, false);
+    playWithFade(ENTRANCE_FADE_IN_MS, true, false);
   }, [ensureAudibleVolume, fadeVolume, getOrCreateAudio, playWithFade]);
 
   const exitLockScreen = useCallback(() => {
@@ -428,15 +416,8 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     suspendedByMediaRef.current = false;
     setSuspendedByMedia(false);
     const audio = getOrCreateAudio();
-    if (lockScreenActiveRef.current) {
-      ensureAudibleVolume(audio);
-      playWithFade(ENTRANCE_FADE_IN_MS, true, false);
-      return;
-    }
-    if (preferenceRef.current === 'paused') {
-      return;
-    }
-    playWithFade(ENTRANCE_FADE_IN_MS, true);
+    ensureAudibleVolume(audio);
+    playWithFade(ENTRANCE_FADE_IN_MS, true, true);
   }, [ensureAudibleVolume, getOrCreateAudio, playWithFade]);
 
   const togglePlayback = useCallback(() => {
@@ -450,28 +431,29 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
     if (currentlyActive) {
       pauseWithFade();
     } else {
-      const duration = audio && audio.currentTime > 0.25 ? RESUME_FADE_IN_MS : ENTRANCE_FADE_IN_MS;
-      playWithFade(duration, true);
+      const targetAudio = getOrCreateAudio();
+      ensureAudibleVolume(targetAudio);
+      const duration = targetAudio.currentTime > 0.25 ? RESUME_FADE_IN_MS : ENTRANCE_FADE_IN_MS;
+      playWithFade(duration, true, true);
     }
-  }, [isPlaying, pauseWithFade, playWithFade]);
+  }, [ensureAudibleVolume, getOrCreateAudio, isPlaying, pauseWithFade, playWithFade]);
 
-  // Automatically start playback as soon as the page opens unless explicitly paused
+  // Automatically start playback as soon as the website opens
   useEffect(() => {
-    if (preferenceRef.current === 'paused') {
-      return;
-    }
-
+    writeStoredPreference('playing');
     const audio = getOrCreateAudio();
+    ensureAudibleVolume(audio);
     if (!audio.paused) {
       return;
     }
 
-    playWithFade(ENTRANCE_FADE_IN_MS, false);
-  }, [getOrCreateAudio, playWithFade]);
+    playWithFade(ENTRANCE_FADE_IN_MS, true, false);
+  }, [ensureAudibleVolume, getOrCreateAudio, playWithFade]);
 
-  // Start seamlessly on first user gesture if browser autoplay policy blocked initial playback
+  // Unlock seamlessly on the very first user gesture whenever music should be playing
+  // but hasn't started yet (e.g. browser autoplay policy or while still buffering).
   useEffect(() => {
-    if (!autoplayBlocked || preference === 'paused') {
+    if (isPlaying || preference === 'paused' || suspendedByMedia) {
       return;
     }
 
@@ -484,24 +466,29 @@ export function SoundtrackProvider({ children }: { children: ReactNode }) {
         return;
       }
       const audio = getOrCreateAudio();
-      if (lockScreenActiveRef.current) {
-        ensureAudibleVolume(audio);
+      if (!audio.paused && !audio.ended) {
+        return;
       }
-      playWithFade(ENTRANCE_FADE_IN_MS, lockScreenActiveRef.current);
+      ensureAudibleVolume(audio);
+      playWithFade(ENTRANCE_FADE_IN_MS, true, true);
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
-    window.addEventListener('touchend', handleFirstGesture, { passive: true });
-    window.addEventListener('click', handleFirstGesture, { passive: true });
-    window.addEventListener('keydown', handleFirstGesture, { passive: true });
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true, capture: true });
+    window.addEventListener('touchstart', handleFirstGesture, { passive: true, capture: true });
+    window.addEventListener('touchend', handleFirstGesture, { passive: true, capture: true });
+    window.addEventListener('mousedown', handleFirstGesture, { passive: true, capture: true });
+    window.addEventListener('click', handleFirstGesture, { passive: true, capture: true });
+    window.addEventListener('keydown', handleFirstGesture, { passive: true, capture: true });
 
     return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('touchend', handleFirstGesture);
-      window.removeEventListener('click', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
+      window.removeEventListener('pointerdown', handleFirstGesture, { capture: true });
+      window.removeEventListener('touchstart', handleFirstGesture, { capture: true });
+      window.removeEventListener('touchend', handleFirstGesture, { capture: true });
+      window.removeEventListener('mousedown', handleFirstGesture, { capture: true });
+      window.removeEventListener('click', handleFirstGesture, { capture: true });
+      window.removeEventListener('keydown', handleFirstGesture, { capture: true });
     };
-  }, [autoplayBlocked, ensureAudibleVolume, getOrCreateAudio, preference, playWithFade]);
+  }, [ensureAudibleVolume, getOrCreateAudio, isPlaying, preference, playWithFade, suspendedByMedia]);
 
   // Cleanup only on full application unmount
   useEffect(() => {

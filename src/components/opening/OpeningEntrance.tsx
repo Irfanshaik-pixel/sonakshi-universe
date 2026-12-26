@@ -56,10 +56,16 @@ interface SpiralNodeSpec {
 const TONES: FloralTone[] = ['blush', 'rose', 'lilac', 'ivory', 'champagne'];
 
 export function OpeningEntrance({ onEnterUniverse }: OpeningEntranceProps) {
-  const { startOnEntrance } = useSoundtrack();
+  const { enterLockScreen, startOnEntrance } = useSoundtrack();
   const [exiting, setExiting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isCompactScreen, setIsCompactScreen] = useState(false);
+
+  // Always auto-start the soundtrack whenever the starting animation page appears,
+  // even if the user previously paused or muted the music.
+  useEffect(() => {
+    enterLockScreen();
+  }, [enterLockScreen]);
 
   const rainRefs = useRef<Array<HTMLDivElement | null>>([]);
   const spiralRefs = useRef<Array<HTMLDivElement | null>>([]);
