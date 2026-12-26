@@ -140,7 +140,7 @@ test('resolveKeepsakeCollection organises real favourites, margin notes, submitt
   assert.equal(resolved.birthdayLetters.length, DEVELOPED_BIRTHDAY_CHARACTERS.length);
   const irfanLetter = resolved.birthdayLetters.find((l) => l.id === 'irfan');
   assert.ok(irfanLetter, 'Expected Irfan verbatim letter in birthdayLetters');
-  assert.equal(irfanLetter.paragraphs[0].lines[0], 'Dear Sonakshi,');
+  assert.equal(irfanLetter.paragraphs[0].lines[0], 'To my Golden Eyes,');
   assert.equal(resolved.hasAnySavedMarks, true);
   assert.equal(resolved.hasAnyPrintContent, true);
 });

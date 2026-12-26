@@ -34,90 +34,100 @@ export const IRFAN_CHARACTER_SPEC: BirthdayCharacterSpec = {
   letterSubtitle: 'From Irfan, with all the words I could never quite say.',
   letterSource: 'static_verbatim',
   paragraphs: [
-    { id: 'p-01', tone: 'salutation', lines: ['Dear Sonakshi,'], expression: 'soft' },
+    { id: 'p-01', tone: 'salutation', lines: ['To my Golden Eyes,'], expression: 'soft' },
+    { id: 'p-02', tone: 'body', lines: ['Where do I even begin?'], expression: 'soft' },
     {
-      id: 'p-02',
+      id: 'p-03',
       tone: 'body',
       lines: [
-        "I don't really know how to begin this letter. I have written so many things for this little universe, arranged so many photographs, collected so many memories, and spent hours trying to make everything look just right. Yet somehow, writing something directly to you feels harder than all of that.",
+        'So much has happened since July. Sometimes I look back and wonder how one person, who was practically a stranger at the beginning, became part of so many of my everyday thoughts and memories.',
       ],
       expression: 'soft',
     },
     {
-      id: 'p-03',
+      id: 'p-04',
       tone: 'body',
-      lines: ["Maybe because there are some feelings that don't fit neatly into sentences."],
-      expression: 'soft',
+      lines: [
+        "I still remember when I first noticed you during the CR elections. You probably don't remember that moment the way I do, but I do. You voted for me, and somehow, that little moment stayed somewhere in my mind.",
+      ],
+      expression: 'smile',
     },
-    { id: 'p-04', tone: 'body', lines: ['First, happy birthday, Sonakshi.'], expression: 'smile' },
     {
       id: 'p-05',
       tone: 'body',
       lines: [
-        'I hope you know how precious you are. Not just because of the laughter, the little conversations, the unexpected adventures or the memories we have collected, but because of the person you are when nobody is watching. Your energy, your kindness, your little habits, your silly jokes, even the moments when you become unusually quiet. All those little things make you who you are.',
+        'Then came the conversations. Initially, they were about sports, swimming, badminton, forms, and all those little things. I never imagined that a simple conversation would eventually turn into something with so many chapters.',
       ],
       expression: 'smile',
     },
     {
       id: 'p-06',
       tone: 'body',
-      lines: ['And somehow, somewhere along the way, they became things I wanted to remember.'],
+      lines: ['And somewhere along the way, I started making plans.'],
       expression: 'soft',
     },
     {
       id: 'p-07',
       tone: 'body',
       lines: [
-        'I made this website because I was afraid that ordinary moments would eventually become distant memories. I wanted to gather them somewhere. The photographs, the letters, the little details, the people who wanted to wish you well, and the things that might otherwise get lost between one busy day and another.',
+        "I won't pretend I was always natural about it. There were times when I overthought things, calculated my next move, thought about what to say, when to say it, and how to get a little closer to you. Sometimes I was so busy planning how to make things happen that I probably forgot to simply let them happen.",
       ],
       expression: 'soft',
     },
     {
       id: 'p-08',
       tone: 'body',
-      lines: ['I wanted you to have a place you could return to.'],
+      lines: [
+        'I became more of a calculated person than the naturally silly person who just likes someone and wants to talk to them.',
+      ],
       expression: 'soft',
     },
     {
       id: 'p-09',
       tone: 'body',
-      lines: ["But there's something I want to tell you that isn't written anywhere else on these pages."],
+      lines: [
+        "But here's the truth: whatever I did, whatever I planned, and however much I overthought things, it came from a genuine place. I liked you. I wanted to know you better, understand you, make you smile, and become someone whose presence could make an ordinary day a little better.",
+      ],
       expression: 'emotional',
     },
     {
       id: 'p-10',
       tone: 'body',
       lines: [
-        "I don't know what the future has planned for us. I don't know which roads we'll take, which conversations we'll look back on, or how much life will change us. Perhaps we'll look at these memories years from now and laugh at how young we were. Perhaps some things will feel exactly as they do today, while others will belong to a version of us we can only visit through photographs.",
+        "I still remember the Truth or Dare conversation. The way I ended up telling you something I probably would have kept to myself for much longer. I was nervous, but at least I didn't leave it unsaid. And I remember how calmly and maturely you handled that conversation. It told me something about the kind of person you were.",
       ],
       expression: 'emotional',
     },
-    { id: 'p-11', tone: 'body', lines: ['And that thought makes me a little sad.'], expression: 'emotional' },
+    {
+      id: 'p-11',
+      tone: 'body',
+      lines: [
+        'Then came all those random conversations that slowly became familiar. The good mornings, the late-night talks, the unnecessary teasing, the little misunderstandings, the endless apologies, the random updates, and those conversations that started with absolutely nothing but somehow lasted so long.',
+      ],
+      expression: 'smile',
+    },
     {
       id: 'p-12',
       tone: 'body',
       lines: [
-        "Not because I regret anything. Not because I wish these memories were different. But because beautiful moments have a way of becoming beautiful memories before we're ready to let them go.",
+        "Who would have thought that a conversation about cats would lead to discussions about our little babies? Or that a random conversation about food would eventually make kunafa part of our vocabulary? And honestly, I don't think I'll ever be able to look at kunafa without remembering some of our conversations. 😭",
       ],
-      expression: 'emotional',
+      expression: 'smile',
     },
     {
       id: 'p-13',
       tone: 'body',
-      lines: ["So, if there is a little goodbye hidden in this letter, it isn't goodbye to you."],
-      expression: 'emotional',
-    },
-    {
-      id: 'p-14',
-      tone: 'body',
-      lines: ["It's goodbye to the idea that every lovely moment has to last forever to have meant something."],
+      lines: [
+        'There were so many little things that probably seemed ordinary at the time but became memories without us even realising it.',
+      ],
       expression: 'soft',
     },
+    { id: 'p-14', tone: 'body', lines: ["And then there's October 26."], expression: 'smile' },
     {
       id: 'p-15',
       tone: 'body',
       lines: [
-        "I want you to grow, discover the world, chase your dreams, play the games you love, travel to the places you've imagined, laugh until your cheeks hurt and become everything you have ever wanted to be.",
+        "I don't think I can explain that day without smiling. I had spent so much time thinking about how to make it special, planning the little details and hoping everything would go well. But when the day actually arrived, it wasn't the plans that made it memorable. It was seeing you enjoy them.",
       ],
       expression: 'smile',
     },
@@ -125,7 +135,7 @@ export const IRFAN_CHARACTER_SPEC: BirthdayCharacterSpec = {
       id: 'p-16',
       tone: 'body',
       lines: [
-        "I hope you find happiness in places you haven't discovered yet. I hope life surprises you kindly. I hope you never feel that you have to become smaller to make the world comfortable around you.",
+        'Your excitement, your expressions, your smile, the little moments in between, and the way the day unfolded — those are the things I remember most.',
       ],
       expression: 'soft',
     },
@@ -133,46 +143,39 @@ export const IRFAN_CHARACTER_SPEC: BirthdayCharacterSpec = {
       id: 'p-17',
       tone: 'body',
       lines: [
-        'And whenever you happen to come back to this little corner of the internet, I hope it reminds you of something simple:',
+        "And that handwritten letter? I wanted you to have something that wasn't just another message on a screen. Something you could keep, hold, and read again whenever you felt like it. Something that would remind you that you are appreciated and that someone took the time to put their thoughts into words just for you.",
       ],
-      expression: 'soft',
+      expression: 'emotional',
     },
     {
       id: 'p-18',
       tone: 'body',
-      lines: [
-        'You were celebrated. You were thought of. People took time out of their lives to write words for you. And someone sat for hours putting all these little pieces together because your existence made those efforts feel worthwhile.',
-      ],
+      lines: ['Your reaction to it meant more to me than I can explain.'],
       expression: 'emotional',
     },
     {
       id: 'p-19',
       tone: 'body',
       lines: [
-        "I don't know whether I have managed to say everything I wanted to. Probably not. I don't think one letter could ever hold all of it.",
+        'Then November came with its own collection of memories, more conversations, more teasing, more little moments, and of course, our very important kunafa discussions. 😂',
       ],
-      expression: 'soft',
+      expression: 'smile',
     },
     {
       id: 'p-20',
       tone: 'body',
-      lines: ["But I hope this one is enough to tell you that I'm grateful our paths crossed."],
+      lines: [
+        "I also realised something during all this: not every meaningful memory has to be a big occasion. Sometimes it's a random conversation at an odd hour, a silly nickname, a little joke that only makes sense to us, or simply knowing how someone's day went.",
+      ],
       expression: 'soft',
     },
-    {
-      id: 'p-21',
-      tone: 'body',
-      lines: [
-        'Thank you for the memories, for the laughter, for the unexpected little moments, and for becoming part of a story I will always be glad I got to experience.',
-      ],
-      expression: 'smile',
-    },
-    { id: 'p-22', tone: 'emphasis', lines: ['Happy birthday, Bangaram.'], expression: 'smile' },
+    { id: 'p-21', tone: 'body', lines: ['Those moments matter too.'], expression: 'soft' },
+    { id: 'p-22', tone: 'body', lines: ['And now, coming to your birthday.'], expression: 'smile' },
     {
       id: 'p-23',
       tone: 'body',
       lines: [
-        'May the world be gentle with you, may your dreams find their way to you, and may you always have a reason to smile.',
+        "For the past month, I've tried to think of everything I could possibly do to make your birthday special. I wanted to create something that wasn't just a celebration of another year, but a collection of moments, efforts, and memories that would make you feel genuinely appreciated.",
       ],
       expression: 'soft',
     },
@@ -180,20 +183,81 @@ export const IRFAN_CHARACTER_SPEC: BirthdayCharacterSpec = {
       id: 'p-24',
       tone: 'body',
       lines: [
-        'And when you turn the last page of this little universe, remember that it was never really about the website, the photographs or the animations.',
-      ],
-      expression: 'emotional',
-    },
-    { id: 'p-25', tone: 'body', lines: ['It was about you.'], expression: 'soft' },
-    { id: 'p-26', tone: 'signature', lines: ['With love,', 'Irfan'], expression: 'smile' },
-    {
-      id: 'p-27',
-      tone: 'ps',
-      lines: [
-        "P.S. Zara and Ash insisted that they deserve a place in your memories too. I suppose I couldn't say no to them.",
+        'I planned, created, changed things, stayed up, and probably overthought a hundred little details along the way. I wanted everything to come together beautifully. I hope it did. Actually, I think it definitely did — we planned it, after all.',
       ],
       expression: 'smile',
     },
+    {
+      id: 'p-25',
+      tone: 'body',
+      lines: [
+        "But more than anything, I hope you enjoyed it. I hope you smiled, laughed, felt special, and had a birthday that you'll remember fondly.",
+      ],
+      expression: 'soft',
+    },
+    {
+      id: 'p-26',
+      tone: 'body',
+      lines: [
+        "I don't know whether I have managed to put everything into words. There are stories, conversations, moments, and feelings that would take an entire book to explain. And even then, I would probably remember something else after finishing it.",
+      ],
+      expression: 'soft',
+    },
+    {
+      id: 'p-27',
+      tone: 'body',
+      lines: [
+        "What I do know is that I'm grateful for the memories we've made — from that first conversation in July to everything that followed.",
+      ],
+      expression: 'soft',
+    },
+    {
+      id: 'p-28',
+      tone: 'body',
+      lines: [
+        'Thank you for being part of so many ordinary and extraordinary moments. Thank you for the conversations, the laughter, the patience, the little gestures, and for being unapologetically yourself.',
+      ],
+      expression: 'emotional',
+    },
+    {
+      id: 'p-29',
+      tone: 'body',
+      lines: [
+        "And please, never lose that energetic, talkative, expressive little personality of yours. Keep chasing your dreams, keep doing amazing things, keep being the champion you're working towards becoming, and never let the world take away that smile.",
+      ],
+      expression: 'smile',
+    },
+    {
+      id: 'p-30',
+      tone: 'body',
+      lines: [
+        "I genuinely wish to see you achieve everything you've ever dreamed of. I'll always be cheering for you.",
+      ],
+      expression: 'soft',
+    },
+    {
+      id: 'p-31',
+      tone: 'body',
+      lines: [
+        "And one last thing, Miss Enlightenment: don't overthink everything, okay? Sometimes it's perfectly fine to let things happen naturally. Not everything needs a plan. Some of the best memories happen when we least expect them.",
+      ],
+      expression: 'smile',
+    },
+    {
+      id: 'p-32',
+      tone: 'emphasis',
+      lines: ['Happy birthday once again, my Golden Eyes.'],
+      expression: 'smile',
+    },
+    {
+      id: 'p-33',
+      tone: 'body',
+      lines: [
+        'Stay happy, stay healthy, keep smiling, and keep being the little tornado that you are.',
+      ],
+      expression: 'soft',
+    },
+    { id: 'p-34', tone: 'signature', lines: ['With lots of love,', 'Irfan'], expression: 'smile' },
   ],
   assets: {
     portraitHero: '/assets/birthday/irfan_v2/portrait_hero.png',
