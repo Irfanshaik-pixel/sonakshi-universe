@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, Feather, Film, KeyRound, Lock, Menu, Pause, Play, Sparkles, Volume2, X } from 'lucide-react';
+import { Bookmark, Feather, Film, Lock, Menu, Pause, Play, Sparkles, Volume2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useUniverse } from '../../context/UniverseContext';
 import { useKeepsake } from '../../context/KeepsakeContext';
@@ -267,15 +267,6 @@ export function UniverseTopBar({ onOpenWishModal }: UniverseTopBarProps) {
                       </div>
                     );
                   })}
-
-                  <Link
-                    to="/secret-chamber"
-                    onClick={() => setDrawerOpen(false)}
-                    className="flex items-center justify-between px-4 py-3 rounded-xl border border-[#D4AF6A]/35 bg-[#1B090F]/85 text-[#E5C47E] text-xs uppercase tracking-[0.16em] transition-colors"
-                  >
-                    <span>The Secret Chamber</span>
-                    <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />
-                  </Link>
                 </nav>
               </div>
 

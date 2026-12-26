@@ -27,18 +27,6 @@ import { PersonStoryPage } from './pages/PersonStoryPage';
 import { WishComposerModal } from './components/WishComposerModal';
 import { SavedKeepsakesDrawer } from './components/keepsake/SavedKeepsakesDrawer';
 import { PrintableMemoryBook } from './components/keepsake/PrintableMemoryBook';
-import { ProgressManager } from './components/secret-chamber/ProgressManager';
-import { SecretChamberLanding } from './components/secret-chamber/SecretChamberLanding';
-import { ChamberHub } from './components/secret-chamber/ChamberHub';
-import { GameIntroduction } from './components/secret-chamber/GameIntroduction';
-import { LevelEntryPoint } from './components/secret-chamber/LevelEntryPoint';
-import { DetectiveStudy } from './components/secret-chamber/DetectiveStudy';
-import { LevelCompletionTransition } from './components/secret-chamber/LevelCompletionTransition';
-import { PuzzleSceneRouter } from './components/secret-chamber/puzzles/PuzzleSceneRouter';
-import { ChamberCompanionProvider } from './components/secret-chamber/companions/ChamberCompanionContext';
-import { WingEntranceView } from './components/secret-chamber/atrium/WingEntranceView';
-import { SanctumChamberPreview } from './components/secret-chamber/atrium/SanctumChamberPreview';
-import { ChamberTrialView } from './components/secret-chamber/engine/ChamberTrialView';
 import type { WishMessageType } from './types/archive';
 
 function ScrollToTopOnRouteChange() {
@@ -121,9 +109,8 @@ function UniverseAppShell() {
 
   const location = useLocation();
 
-  const isSecretChamberRoute = location.pathname.startsWith('/secret-chamber');
   const isFullUniverseUnlocked = serverUnlocked && Boolean(universeProfile);
-  const showTopBar = isFullUniverseUnlocked && !isSecretChamberRoute && !focusMode;
+  const showTopBar = isFullUniverseUnlocked && !focusMode;
 
   const openWishModal = (type: WishMessageType = 'letter') => {
     setWishModalType(type);
@@ -158,9 +145,7 @@ function UniverseAppShell() {
             </div>
           </div>
         ) : (
-          <ChamberCompanionProvider>
-            <ProgressManager>
-              <div className="relative z-10 min-h-screen flex flex-col">
+          <div className="relative z-10 min-h-screen flex flex-col">
               {showTopBar && (
                 <UniverseTopBar onOpenWishModal={() => openWishModal('letter')} />
               )}
@@ -223,34 +208,6 @@ function UniverseAppShell() {
                     element={<PersonStoryPage onOpenWishModal={() => openWishModal('letter')} />}
                   />
 
-                  {/* Secret Chamber Routes */}
-                  <Route path="/secret-chamber" element={<SecretChamberLanding />} />
-                  <Route path="/secret-chamber/hub" element={<ChamberHub />} />
-                  <Route
-                    path="/secret-chamber/convergence"
-                    element={<SanctumChamberPreview kind="convergence" />}
-                  />
-                  <Route
-                    path="/secret-chamber/final"
-                    element={<SanctumChamberPreview kind="final" />}
-                  />
-                  <Route path="/secret-chamber/wing/:wingId" element={<WingEntranceView />} />
-                  <Route
-                    path="/secret-chamber/wing/:wingId/level/:levelNumber"
-                    element={<ChamberTrialView />}
-                  />
-                  <Route path="/secret-chamber/level/:levelId" element={<GameIntroduction />} />
-                  <Route path="/secret-chamber/level/:levelId/play" element={<LevelEntryPoint />} />
-                  <Route path="/secret-chamber/level/1/study" element={<DetectiveStudy />} />
-                  <Route
-                    path="/secret-chamber/level/1/puzzle/:puzzleId"
-                    element={<PuzzleSceneRouter />}
-                  />
-                  <Route
-                    path="/secret-chamber/level/:levelId/complete"
-                    element={<LevelCompletionTransition />}
-                  />
-
                   <Route path="*" element={<Navigate to="/chapters" replace />} />
                 </Routes>
               </motion.div>
@@ -266,8 +223,6 @@ function UniverseAppShell() {
 
             <SavedKeepsakesDrawer />
           </div>
-          </ProgressManager>
-          </ChamberCompanionProvider>
         )}
 
       <FloatingSoundtrackControl dockedInMobileHeader={showTopBar} />

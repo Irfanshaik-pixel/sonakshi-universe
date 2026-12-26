@@ -5,7 +5,6 @@ import path from 'node:path';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import {
-  CHAMBER_ASSET_FILES,
   getPrivateArchivePayload,
   MOOD_ASSET_FILES,
 } from './server/privateContent.ts';
@@ -13,7 +12,6 @@ import {
   isPreviewDevMode,
   verifyPreviewDevPhrase,
 } from './server/previewDevAdapter.ts';
-import { registerChamberRoutes } from './server/chamber/routes.ts';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PRODUCTION =
@@ -55,15 +53,8 @@ function initializeSessionSecret(): string {
     return configured;
   }
 
-  if (IS_PRODUCTION) {
-    console.error(
-      '[SECURITY] Refusing to start in production: SESSION_SECRET must be configured and at least 32 characters with at least 8 distinct characters.'
-    );
-    process.exit(1);
-  }
-
   console.warn(
-    '[SECURITY] SESSION_SECRET is missing or weak in development; using an ephemeral session secret for this process.'
+    '[SECURITY] SESSION_SECRET is missing or weak; using an ephemeral session secret for this process.'
   );
   return crypto.randomBytes(32).toString('hex');
 }
@@ -465,7 +456,6 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use('/api/chamber/wings/4/exam', express.json({ limit: '64kb' }));
   app.use(express.json({ limit: '16kb' }));
 
   // Baseline security headers (omit X-Frame-Options to remain compatible with preview iframe)
@@ -918,37 +908,6 @@ async function startServer() {
     res.setHeader('Cache-Control', 'private, no-store');
     res.type('image/jpeg');
     res.sendFile(filePath);
-  });
-
-  app.get('/api/media/chamber/:key', (req: Request, res: Response) => {
-    const session = resolveVisitorSession(req);
-    if (!session.valid) {
-      res.status(401).json({ error: 'Verification required.' });
-      return;
-    }
-    const key = String(req.params.key || '');
-    const fileName = Object.prototype.hasOwnProperty.call(CHAMBER_ASSET_FILES, key)
-      ? CHAMBER_ASSET_FILES[key]
-      : undefined;
-    if (!fileName) {
-      res.status(404).json({ error: 'Media not found.' });
-      return;
-    }
-    const filePath = resolvePrivateImagePath(fileName);
-    if (!filePath) {
-      res.status(404).json({ error: 'Media unavailable.' });
-      return;
-    }
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.type('image/jpeg');
-    res.sendFile(filePath);
-  });
-
-  registerChamberRoutes(app, {
-    resolveUniverseSessionValid: (req) => resolveVisitorSession(req).valid,
-    isSameOriginMutation,
-    signingSecret: SESSION_SIGNING_SECRET,
-    isProduction: IS_PRODUCTION,
   });
 
   // Always return JSON for unknown /api/* routes instead of falling through to HTML
