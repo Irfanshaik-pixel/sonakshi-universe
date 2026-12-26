@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -11,10 +11,15 @@ import {
   Star,
 } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
-import { findContributorBySlug, getContributorPath } from '../data/chaptersCatalog';
+import {
+  findContributorBySlug,
+  getContributorPath,
+  markChapterPathVisited,
+} from '../data/chaptersCatalog';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
 import { BloomingPeonySvg } from '../components/opening/FloralSvgArtwork';
 import { GlowingStarSvg } from '../components/storybook/StorybookArtwork';
+import { MemoryKeepsakeBar } from '../components/keepsake/MemoryKeepsakeBar';
 import {
   EditorialPhoto,
   EditorialVideoPlayer,
@@ -82,6 +87,12 @@ export function PersonStoryPage({ onOpenWishModal }: { onOpenWishModal: () => vo
     return wishes.find((w) => w.status === 'approved' && w.contributorId === person.id);
   }, [person, wishes]);
 
+  useEffect(() => {
+    if (person) {
+      markChapterPathVisited(getContributorPath(person));
+    }
+  }, [person]);
+
   if (!person) {
     return (
       <main
@@ -103,11 +114,11 @@ export function PersonStoryPage({ onOpenWishModal }: { onOpenWishModal: () => vo
               <span>Back to Messages</span>
             </Link>
             <Link
-              to="/chapters"
+              to="/things-we-hold-dear"
               className="min-h-[42px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/18 text-[#F7F1EB] text-xs tracking-[0.12em] uppercase"
             >
               <LayoutGrid className="w-4 h-4" />
-              <span>All Pages</span>
+              <span>Things We Hold Dear</span>
             </Link>
           </div>
         </div>
@@ -147,7 +158,13 @@ export function PersonStoryPage({ onOpenWishModal }: { onOpenWishModal: () => vo
   );
 
   return (
-    <main className="min-h-screen relative overflow-hidden" style={{ background: theme.bg }}>
+    <main
+      data-pet-section="person-archive"
+      data-pet-context="person-archive"
+      data-pet-target={person.id}
+      className="min-h-screen relative overflow-hidden"
+      style={{ background: theme.bg }}
+    >
       <div className="max-w-4xl mx-auto px-5 sm:px-8 pt-10 pb-20 relative z-10 space-y-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
@@ -160,11 +177,11 @@ export function PersonStoryPage({ onOpenWishModal }: { onOpenWishModal: () => vo
           </Link>
 
           <Link
-            to="/chapters"
+            to="/things-we-hold-dear"
             className="inline-flex items-center gap-1.5 text-xs tracking-[0.14em] uppercase text-[#C4B7CE] hover:text-[#F7F1EB]"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            <span>All Pages</span>
+            <span>Things We Hold Dear</span>
           </Link>
         </div>
 
@@ -204,6 +221,14 @@ export function PersonStoryPage({ onOpenWishModal }: { onOpenWishModal: () => vo
                 <BloomingPeonySvg tone="blush" size={56} animateBloom={false} />
               )}
             </div>
+          </div>
+
+          <div className="pt-4 border-t border-white/10">
+            <MemoryKeepsakeBar
+              memoryId={`person:${person.id}`}
+              label={`${person.name}'s letter`}
+              variant="dark"
+            />
           </div>
         </header>
 

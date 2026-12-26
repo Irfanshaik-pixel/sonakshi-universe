@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Lightbulb, Plus, RefreshCw, Shield, Trophy } from 'lucide-react';
+import { Lightbulb, RefreshCw, Shield, Trophy } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
+import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { markChapterPathVisited } from '../data/chaptersCatalog';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
-import type { MediaCategory, RelatedChapter } from '../types/archive';
 import { FloodlitStadiumSvg } from '../components/chapters/ChapterArtwork';
 import {
   EditorialPhoto,
@@ -14,22 +14,24 @@ import {
   MediaLightboxModal,
   type LightboxSlide,
 } from '../components/media/EditorialMedia';
+import { MemoryKeepsakeBar } from '../components/keepsake/MemoryKeepsakeBar';
 import { ChapterFooterPager } from '../components/navigation/ChapterFooterPager';
 
-export function Page04CricketHeart({
-  onOpenMediaUpload,
-}: {
-  onOpenMediaUpload?: (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => void;
-}) {
-  const { universeProfile, timelineChapters, mediaItems, isAdmin } = useUniverse();
+export function Page04CricketHeart() {
+  const { universeProfile, timelineChapters, mediaItems } = useUniverse();
   const reducedMotion = Boolean(useReducedMotion());
   const [lightsOn, setLightsOn] = useState(true);
   const [cardSide, setCardSide] = useState<'batting' | 'bowling'>('batting');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  const sideSwipe = useSwipeGesture({
+    enabled: true,
+    canGoNext: cardSide === 'batting',
+    canGoPrev: cardSide === 'bowling',
+    onNext: () => setCardSide('bowling'),
+    onPrev: () => setCardSide('batting'),
+    maxOffset: 100,
+  });
 
   useEffect(() => {
     markChapterPathVisited('/chapters/the-game-that-has-your-heart');
@@ -77,7 +79,7 @@ export function Page04CricketHeart({
 
   return (
     <main
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-x-clip"
       style={{
         background:
           'linear-gradient(175deg, #071610 0%, #0E291D 48%, #07130E 100%)',
@@ -120,7 +122,10 @@ export function Page04CricketHeart({
           </button>
         </header>
 
-        <section className="rounded-3xl border border-[#7DD3A8]/25 bg-[#091D14]/90 p-5 sm:p-7 shadow-2xl space-y-6">
+        <section
+          id="cricket-side"
+          className="scroll-mt-24 rounded-3xl border border-[#7DD3A8]/25 bg-[#091D14]/90 p-5 sm:p-7 shadow-2xl space-y-6"
+        >
           <FloodlitStadiumSvg lightsOn={lightsOn} reducedMotion={reducedMotion} />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#7DD3A8]/15 pt-5">
@@ -152,7 +157,7 @@ export function Page04CricketHeart({
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           <div className="lg:col-span-5 rounded-3xl border border-[#E6C79C]/28 bg-[#0B2318]/92 p-6 sm:p-7 flex flex-col justify-between space-y-6">
             <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs tracking-[0.18em] uppercase text-[#E6C79C]">
                   Both Sides
                 </span>
@@ -161,32 +166,46 @@ export function Page04CricketHeart({
                   onClick={() =>
                     setCardSide((prev) => (prev === 'batting' ? 'bowling' : 'batting'))
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/35 text-[11px] font-mono uppercase tracking-[0.12em] text-[#E6C79C] hover:bg-[#E6C79C]/25 cursor-pointer"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/35 text-[11px] font-mono uppercase tracking-[0.12em] text-[#E6C79C] hover:bg-[#E6C79C]/25 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>{cardSide === 'batting' ? 'Switch to Bowling' : 'Switch to Batting'}</span>
                 </button>
               </div>
 
-              <motion.div
-                key={cardSide}
-                initial={{ opacity: 0, rotateX: 8 }}
-                animate={{ opacity: 1, rotateX: 0 }}
-                transition={{ duration: 0.35 }}
-                className="rounded-2xl bg-[#06130D] border border-[#7DD3A8]/25 p-5 space-y-3"
+              <div
+                className="overflow-hidden touch-pan-y select-none"
+                {...sideSwipe.handlers}
               >
-                <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#7DD3A8]">
-                  {cardSide === 'batting' ? 'Batting' : 'Bowling'}
-                </p>
-                <h2 className="font-display text-3xl text-[#F7F1EB]">
-                  {cardSide === 'batting' ? 'All-Rounder Focus' : 'Match Intensity'}
-                </h2>
-                <p className="text-sm text-[#C6D9CE] leading-relaxed">
-                  {cardSide === 'batting'
-                    ? cricket?.battingNote
-                    : cricket?.bowlingNote}
-                </p>
-              </motion.div>
+                <div
+                  style={{
+                    transform: `translate3d(${sideSwipe.dragOffset}px, 0, 0)`,
+                    transition: sideSwipe.isSwiping
+                      ? 'none'
+                      : 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                >
+                  <motion.div
+                    key={cardSide}
+                    initial={reducedMotion ? false : { opacity: 0, x: cardSide === 'bowling' ? 18 : -18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.25 }}
+                    className="rounded-2xl bg-[#06130D] border border-[#7DD3A8]/25 p-5 space-y-3"
+                  >
+                    <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-[#7DD3A8]">
+                      {cardSide === 'batting' ? 'Batting' : 'Bowling'}
+                    </p>
+                    <h2 className="font-display text-3xl text-[#F7F1EB]">
+                      {cardSide === 'batting' ? 'All-Rounder Focus' : 'Match Intensity'}
+                    </h2>
+                    <p className="text-sm text-[#C6D9CE] leading-relaxed">
+                      {cardSide === 'batting'
+                        ? cricket?.battingNote
+                        : cricket?.bowlingNote}
+                    </p>
+                  </motion.div>
+                </div>
+              </div>
             </div>
 
             <div className="rounded-xl bg-black/25 border border-white/10 p-4 space-y-1.5 text-xs text-[#C6D9CE]">
@@ -240,7 +259,10 @@ export function Page04CricketHeart({
         </section>
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-6 rounded-3xl border border-[#F2B8C6]/25 bg-[#12201C]/90 p-6 sm:p-8 space-y-4">
+          <div
+            id="comebacks"
+            className="scroll-mt-24 lg:col-span-6 rounded-3xl border border-[#F2B8C6]/25 bg-[#12201C]/90 p-6 sm:p-8 space-y-4"
+          >
             <div className="inline-flex items-center gap-2 text-xs font-mono tracking-[0.16em] uppercase text-[#F2B8C6]">
               <Shield className="w-4 h-4" />
               <span>Starting Again</span>
@@ -256,7 +278,10 @@ export function Page04CricketHeart({
             </blockquote>
           </div>
 
-          <div className="lg:col-span-6 rounded-3xl border border-[#7DD3A8]/25 bg-[#0A2016]/90 p-6 sm:p-8 space-y-5">
+          <div
+            id="inspirations"
+            className="scroll-mt-24 lg:col-span-6 rounded-3xl border border-[#7DD3A8]/25 bg-[#0A2016]/90 p-6 sm:p-8 space-y-5"
+          >
             <div className="inline-flex items-center gap-2 text-xs font-mono tracking-[0.16em] uppercase text-[#7DD3A8]">
               <Trophy className="w-4 h-4" />
               <span>Who You Look Up To</span>
@@ -295,38 +320,6 @@ export function Page04CricketHeart({
                 On the Field
               </h2>
             </div>
-            {isAdmin && onOpenMediaUpload && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenMediaUpload({
-                      chapter: 'chapter_04',
-                      category: 'cricket_photos',
-                      subSlot: 'cricket_action',
-                    })
-                  }
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#7DD3A8]/15 border border-[#7DD3A8]/40 text-xs text-[#7DD3A8] hover:bg-[#7DD3A8]/25 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Cricket Photo</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenMediaUpload({
-                      chapter: 'chapter_04',
-                      category: 'cricket_videos',
-                      subSlot: 'cricket_video',
-                    })
-                  }
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/40 text-xs text-[#E6C79C] hover:bg-[#E6C79C]/25 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Cricket Video</span>
-                </button>
-              </div>
-            )}
           </div>
 
           {slides.length > 0 ? (
@@ -358,14 +351,6 @@ export function Page04CricketHeart({
               title="Cricket Photos"
               description="No cricket photos uploaded yet."
               aspectClass="aspect-[16/9]"
-              isAdmin={isAdmin}
-              onAdminUpload={() =>
-                onOpenMediaUpload?.({
-                  chapter: 'chapter_04',
-                  category: 'cricket_photos',
-                  subSlot: 'cricket_hero',
-                })
-              }
             />
           )}
 
@@ -388,16 +373,15 @@ export function Page04CricketHeart({
               description="No cricket clips uploaded yet."
               kind="video"
               aspectClass="aspect-video"
-              isAdmin={isAdmin}
-              onAdminUpload={() =>
-                onOpenMediaUpload?.({
-                  chapter: 'chapter_04',
-                  category: 'cricket_videos',
-                  subSlot: 'cricket_video',
-                })
-              }
             />
           )}
+        </section>
+
+        <section
+          aria-label="Save this chapter"
+          className="rounded-2xl border border-[#7DD3A8]/22 bg-black/24 px-5 py-4"
+        >
+          <MemoryKeepsakeBar memoryId="chapter_04" label="Chapter IV: The Cricket Side of You" />
         </section>
       </div>
 

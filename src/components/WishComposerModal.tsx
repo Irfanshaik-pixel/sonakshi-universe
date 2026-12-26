@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { Loader2, Plus, Trash2, Upload, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
-import { FIELD_LIMITS, uploadMediaToStorage } from '../lib/firebase';
-import { compressImageToBlob, isSafeMediaUrl } from '../lib/mediaUtils';
+import { FIELD_LIMITS } from '../lib/firebase';
+import { isSafeMediaUrl } from '../lib/mediaUtils';
 import type { WishMessageType } from '../types/archive';
 
 interface WishComposerModalProps {
@@ -21,15 +21,11 @@ export function WishComposerModal({
   defaultType = 'letter',
   onClose,
 }: WishComposerModalProps) {
-  const { user, visitorProfile, submitWish, signInWithGoogle, authError } = useUniverse();
+  const { submitWish } = useUniverse();
 
-  const [messageType, setMessageType] = useState<WishMessageType>(defaultType);
-  const [authorName, setAuthorName] = useState(
-    visitorProfile?.displayName || user?.displayName || ''
-  );
-  const [relationship, setRelationship] = useState(
-    visitorProfile?.relationship || 'Friend'
-  );
+  const [messageType] = useState<WishMessageType>(defaultType);
+  const [authorName, setAuthorName] = useState('');
+  const [relationship, setRelationship] = useState('Friend');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [birthdayWish, setBirthdayWish] = useState('');
@@ -39,11 +35,38 @@ export function WishComposerModal({
   const [photoCaptionInput, setPhotoCaptionInput] = useState('');
   const [photos, setPhotos] = useState<AttachedPhoto[]>([]);
   const [videoUrl, setVideoUrl] = useState('');
-  const [uploadPct, setUploadPct] = useState<number | null>(null);
-  const [uploadingKind, setUploadingKind] = useState<'photo' | 'video' | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleClose = useCallback(() => {
+    setSubmitted(false);
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, handleClose]);
 
   if (!open) return null;
 
@@ -68,65 +91,6 @@ export function WishComposerModal({
     ]);
     setPhotoInput('');
     setPhotoCaptionInput('');
-  };
-
-  const handlePhotoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !user) return;
-    if (photos.length >= FIELD_LIMITS.maxPhotosPerEntry) {
-      setError(`You can attach up to ${FIELD_LIMITS.maxPhotosPerEntry} photographs.`);
-      return;
-    }
-    setError(null);
-    setUploadingKind('photo');
-    setUploadPct(0);
-    try {
-      const compressed = await compressImageToBlob(file);
-      const url = await uploadMediaToStorage(
-        compressed.blob,
-        `contributors/${user.uid}/photos`,
-        `${file.name.replace(/\.[^.]+$/, '')}.webp`,
-        setUploadPct
-      );
-      setPhotos((prev) => [
-        ...prev,
-        {
-          url: url.slice(0, FIELD_LIMITS.wishUrlMax),
-          caption: photoCaptionInput.trim().slice(0, FIELD_LIMITS.photoCaptionMax),
-        },
-      ]);
-      setPhotoCaptionInput('');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to upload photograph.');
-    } finally {
-      setUploadingKind(null);
-      setUploadPct(null);
-    }
-  };
-
-  const handleVideoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file || !user) return;
-    setError(null);
-    setUploadingKind('video');
-    setUploadPct(0);
-    try {
-      const url = await uploadMediaToStorage(
-        file,
-        `contributors/${user.uid}/videos`,
-        file.name,
-        setUploadPct
-      );
-      setVideoUrl(url.slice(0, FIELD_LIMITS.wishUrlMax));
-      setMessageType('video');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to upload video.');
-    } finally {
-      setUploadingKind(null);
-      setUploadPct(null);
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -175,8 +139,12 @@ export function WishComposerModal({
       role="dialog"
       aria-modal="true"
       aria-label="Submit a Birthday Tribute"
+      onClick={handleClose}
     >
-      <div className="max-w-xl w-full bg-[#1A1024] border border-[#F7F1EB]/14 rounded-2xl p-6 sm:p-8 my-8 max-h-[90vh] overflow-y-auto">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="max-w-xl w-full bg-[#1A1024] border border-[#F7F1EB]/14 rounded-2xl p-5 sm:p-8 my-6 max-h-[90vh] overflow-y-auto"
+      >
         <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#F7F1EB]/10">
           <div>
             <p className="text-xs tracking-[0.18em] uppercase text-[#E6C79C] mb-1">
@@ -187,49 +155,26 @@ export function WishComposerModal({
             </h2>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
-            onClick={() => {
-              setSubmitted(false);
-              onClose();
-            }}
+            onClick={handleClose}
             aria-label="Close composer"
-            className="w-10 h-10 rounded-lg border border-[#F7F1EB]/12 text-[#C4B7CE] hover:text-[#F7F1EB] flex items-center justify-center cursor-pointer"
+            className="w-11 h-11 rounded-lg border border-[#F7F1EB]/12 text-[#C4B7CE] hover:text-[#F7F1EB] flex items-center justify-center cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6C79C]"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {!user ? (
-          <div className="py-8 space-y-5 text-center">
-            <h3 className="font-display text-3xl text-[#F7F1EB]">
-              Sign In to Leave Your Message
-            </h3>
-            <p className="text-sm text-[#C4B7CE] leading-relaxed max-w-md mx-auto">
-              Please sign in with Google before adding your letter, photos, memory, or video for
-              Sonakshi.
-            </p>
-            {authError && <p className="text-xs text-[#F2B8C6]">{authError}</p>}
-            <button
-              type="button"
-              onClick={() => void signInWithGoogle()}
-              className="px-6 py-2.5 rounded-lg bg-[#E6C79C] hover:bg-[#F2B8C6] text-[#110A18] text-sm font-medium transition-colors cursor-pointer"
-            >
-              Continue with Google
-            </button>
-          </div>
-        ) : submitted ? (
+        {submitted ? (
           <div className="py-8 space-y-5 text-center">
             <h3 className="font-display text-3xl text-[#E6C79C]">Got It, Thank You</h3>
             <p className="text-sm text-[#C4B7CE] leading-relaxed max-w-md mx-auto">
-              Your message has been sent and will appear on your page once approved.
+              Your birthday note has been added to Messages From Your People.
             </p>
             <button
               type="button"
-              onClick={() => {
-                setSubmitted(false);
-                onClose();
-              }}
-              className="px-6 py-2.5 rounded-lg bg-[#E6C79C] text-[#110A18] text-sm font-medium cursor-pointer"
+              onClick={handleClose}
+              className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[#E6C79C] text-[#110A18] text-sm font-medium cursor-pointer"
             >
               Return
             </button>
@@ -321,7 +266,7 @@ export function WishComposerModal({
             </div>
 
             <div className="space-y-2 rounded-xl bg-[#110A18]/65 border border-[#F7F1EB]/10 p-3.5">
-              <p className="text-xs text-[#E6C79C]">Photographs (Up to 4 with Captions)</p>
+              <p className="text-xs text-[#E6C79C]">Photographs (Up to 4 HTTPS Links)</p>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.photoCaptionMax}
@@ -331,36 +276,17 @@ export function WishComposerModal({
                 className="w-full rounded-lg bg-[#110A18] border border-[#F7F1EB]/15 px-3 py-2 text-xs text-[#F7F1EB]"
               />
               <div className="flex flex-wrap gap-2 items-center">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#241731] border border-[#E6C79C]/35 text-xs text-[#E6C79C] cursor-pointer">
-                  {uploadingKind === 'photo' ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="w-3.5 h-3.5" />
-                  )}
-                  <span>
-                    {uploadingKind === 'photo'
-                      ? `Uploading ${uploadPct ?? 0}%`
-                      : 'Upload Photo'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    disabled={Boolean(uploadingKind)}
-                    onChange={(e) => void handlePhotoFileUpload(e)}
-                    className="sr-only"
-                  />
-                </label>
                 <input
                   type="url"
                   value={photoInput}
                   onChange={(e) => setPhotoInput(e.target.value)}
-                  placeholder="or paste https://.../photo.jpg"
+                  placeholder="Paste https://.../photo.jpg"
                   className="flex-1 min-w-[160px] rounded-lg bg-[#110A18] border border-[#F7F1EB]/15 px-3 py-2 text-xs text-[#F7F1EB]"
                 />
                 <button
                   type="button"
                   onClick={handleAddPhotoUrl}
-                  className="px-3 py-2 rounded-lg border border-[#E6C79C]/35 text-[#E6C79C] text-xs font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  className="min-h-[44px] px-4 py-2 rounded-lg border border-[#E6C79C]/35 text-[#E6C79C] text-xs font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -395,36 +321,15 @@ export function WishComposerModal({
               <label className="block text-xs text-[#C4B7CE]" htmlFor="wish-video">
                 C · Short Video Wish (Optional)
               </label>
-              <div className="flex flex-wrap gap-2 items-center">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#241731] border border-[#B8D8EE]/35 text-xs text-[#B8D8EE] cursor-pointer">
-                  {uploadingKind === 'video' ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="w-3.5 h-3.5" />
-                  )}
-                  <span>
-                    {uploadingKind === 'video'
-                      ? `Uploading ${uploadPct ?? 0}%`
-                      : 'Upload Video'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="video/*"
-                    disabled={Boolean(uploadingKind)}
-                    onChange={(e) => void handleVideoFileUpload(e)}
-                    className="sr-only"
-                  />
-                </label>
-                <input
-                  id="wish-video"
-                  type="url"
-                  maxLength={FIELD_LIMITS.wishUrlMax}
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  placeholder="or paste https://.../your-birthday-message.mp4"
-                  className="flex-1 min-w-[180px] rounded-lg bg-[#110A18] border border-[#F7F1EB]/15 px-3 py-2 text-xs text-[#F7F1EB]"
-                />
-              </div>
+              <input
+                id="wish-video"
+                type="url"
+                maxLength={FIELD_LIMITS.wishUrlMax}
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="Paste https://.../your-birthday-message.mp4"
+                className="w-full rounded-lg bg-[#110A18] border border-[#F7F1EB]/15 px-3 py-2 text-xs text-[#F7F1EB]"
+              />
             </div>
 
             <div>
@@ -463,16 +368,16 @@ export function WishComposerModal({
               </p>
             )}
 
-            <div className="flex items-center justify-between gap-4 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <p className="text-[11px] text-[#C4B7CE]/80">
-                Appears in Messages From Your People once approved.
+                Adds your note to Messages From Your People.
               </p>
               <button
                 type="submit"
-                disabled={submitting || Boolean(uploadingKind)}
-                className="px-5 py-2.5 rounded-lg bg-[#E6C79C] hover:bg-[#F2B8C6] disabled:opacity-60 text-[#110A18] text-sm font-medium transition-colors cursor-pointer"
+                disabled={submitting}
+                className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#E6C79C] hover:bg-[#F2B8C6] disabled:opacity-60 text-[#110A18] text-sm font-medium transition-colors cursor-pointer shrink-0"
               >
-                {submitting ? 'Submitting...' : 'Submit for Approval'}
+                {submitting ? 'Sending...' : 'Send Message'}
               </button>
             </div>
           </form>

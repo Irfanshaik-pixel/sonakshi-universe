@@ -1,0 +1,1027 @@
+# MAJOR PROJECT UPGRADE — ZARA & ASH: ADVANCED AUTONOMOUS COMPANION SYSTEM
+
+Project: A Universe Called Sonakshi  
+Project source: The uploaded `a-universe-called-sonakshi_converted.zip`  
+Reference: https://ai.studio/apps/7554e025-2bd2-41a8-b9e5-ed0e8c77a7ae
+
+I want to transform Zara and Ash into two highly interactive, context-aware, autonomous animated cat companions who accompany Sonakshi throughout the website.
+
+This is a major implementation task.
+
+You have access to the existing project source. Inspect the real implementation, understand its architecture and extend it.
+
+**Do not replace the existing system with a new simplistic implementation. Do not generate another planning document. Modify the actual source code and build the upgrade.**
+
+The current architecture already contains a dialogue manager, physics store, spatial navigator, relationship choreographer, animation renderer, session relationship memory and 98 original cat PNG assets.
+
+Preserve and improve those components.
+
+# PART A — NON-NEGOTIABLE CHARACTER IDENTITY
+
+Preserve the two approved cat designs exactly.
+
+## ZARA
+
+Female ginger/orange long-haired cat.
+
+- Greenish-yellow eyes.
+- Pink nose.
+- Light muzzle.
+- Tufted ears.
+- Fluffy chest.
+- Large bushy plume tail.
+- Playful, mischievous, curious, energetic and affectionate.
+
+## ASH
+
+Male grey Persian/long-haired cat.
+
+- Dense grey coat.
+- Amber/copper eyes.
+- Rounded face.
+- Fluffy cheeks.
+- Dense chest fur.
+- Large bushy tail.
+- Calm, observant, affectionate, slightly grumpy and protective.
+
+## Family identity
+
+- Sonakshi is always Mom.
+- Irfan is always Dad.
+- Both cats primarily address Sonakshi as Mom.
+- Dad can be mentioned occasionally.
+- Zara and Ash have their own independent relationship and personalities.
+- Ash is affectionate towards Zara and often follows, grooms and cuddles her.
+- Zara frequently initiates playful interactions and occasionally teases Ash.
+
+Do not create a Mom/Dad selection switch.
+
+Do not regenerate the cats' faces, coats or body proportions.
+
+Do not introduce new 3D cat models.
+
+The existing approved 2D art remains the visual source of truth.
+
+# PART B — AUDIT THE EXISTING SOURCE BEFORE IMPLEMENTATION
+
+Inspect these exact source files:
+
+`src/components/pets/petTypes.ts`
+
+`src/components/pets/petDialogueRegistry.ts`
+
+`src/components/pets/PetDialogueManager.ts`
+
+`src/components/pets/PetChoreographer.ts`
+
+`src/components/pets/PetPhysicsStore.ts`
+
+`src/components/pets/PetSpatialNavigator.ts`
+
+`src/components/pets/PetRenderer.tsx`
+
+`src/components/pets/PetWorldLayer.tsx`
+
+`src/components/pets/PetAudioManager.ts`
+
+`src/components/pets/petAssets.ts`
+
+`src/context/PetWorldContext.tsx`
+
+Also inspect:
+
+- `src/App.tsx`
+- `src/data/beginningsBook.ts`
+- `src/data/storySections.ts`
+- `src/pages/ThingsWeHoldDearSectionPage.tsx`
+- `src/pages/SpecialMemoriesSectionPage.tsx`
+- The individual memory chapter pages.
+- The existing photo and video components.
+- The soundtrack and reading-focus contexts.
+
+Use the existing source as the authoritative implementation reference.
+
+### Existing implementation that must be preserved and extended
+
+The current source has:
+
+- 150 dialogue entries.
+- 80 dialogue threads.
+- 46 ambient-eligible threads.
+- 34 event-locked threads.
+- 41 animation clip definitions per cat.
+- 98 transparent PNG assets across both cats.
+- 18 two-cat relationship sequences.
+- A decoupled 60-fps physics store.
+- A weighted solo behaviour selector.
+- A single ambient scheduler.
+- Session-only relationship memory.
+- Existing touch, petting, dragging and audio controls.
+
+Keep functioning parts of this architecture.
+
+Do not create duplicate physics loops, dialogue schedulers or relationship choreographers.
+
+# PART C — BUILD A PROPER WEBSITE CONTEXT-AWARENESS SYSTEM
+
+The most important missing capability is understanding meaningful website interactions.
+
+The cats should know which page and section Sonakshi is exploring, which meaningful website element she is interacting with and which memories she has already visited during the current session.
+
+Create a dedicated `CatContextManager` or equivalent.
+
+It must work with the existing `PetWorldContext` and `CatDialogueManager`.
+
+## 1. Expand the current context model
+
+Extend `PetContextSnapshot` and `DialogueContextState` with suitable fields for:
+
+- Current pathname.
+- Current page ID.
+- Current semantic section ID.
+- Current chapter ID.
+- Current book page ID and page number.
+- Currently visible meaningful section.
+- Most recent meaningful interaction.
+- Most recent clicked target ID.
+- Currently hovered semantic target.
+- Whether a photograph is open.
+- Whether a video is playing.
+- Whether soundtrack playback is active.
+- Whether a letter is open.
+- Whether letter narration is playing.
+- Whether a reading-focus mode is active.
+- Whether a modal or lightbox is open.
+- Which suggestions were accepted or dismissed during the current session.
+
+Do not pass unnecessary high-frequency pointer coordinates into React state.
+
+Keep transient pointer and animation information in refs or an appropriate local controller.
+
+## 2. Add semantic interaction attributes
+
+Introduce a consistent semantic context system to meaningful website elements.
+
+Examples:
+
+`data-pet-context="chapter"`
+
+`data-pet-target="the-first-hello"`
+
+`data-pet-action="open-chapter"`
+
+`data-pet-context="photo"`
+
+`data-pet-target="memory-photo-id"`
+
+`data-pet-action="open-photo"`
+
+`data-pet-context="favorite"`
+
+`data-pet-target="peonies"`
+
+`data-pet-context="birthday-letter"`
+
+`data-pet-target="eva-letter"`
+
+Use the actual IDs, routes and records present in the website.
+
+Do not invent unavailable elements.
+
+Instrument important navigation items, chapters, photographs, memory cards, birthday folders, contributor letters, map stops, videos and soundtrack controls.
+
+Use delegated event handling where practical instead of adding dozens of unrelated listeners.
+
+## 3. Pointer awareness
+
+Implement the following separate behaviours.
+
+**Pointer movement**
+
+Cats can visually follow the pointer with their eyes or gently tilt their heads.
+
+This must be a temporary visual effect.
+
+It must not automatically generate dialogue on every pointer movement.
+
+Do not store pointer trails.
+
+**Meaningful hover**
+
+When the pointer remains over a registered meaningful element for approximately 700–1,000 milliseconds:
+
+- Determine its semantic context.
+- Check whether the current cat mood allows a reaction.
+- Check cooldowns.
+- Select an appropriate contextual response.
+- Optionally adjust the cat's gaze towards the element.
+- Display a short dialogue if eligible.
+
+Cancel the pending reaction when the pointer leaves before the dwell period.
+
+**Meaningful click**
+
+When Sonakshi clicks a registered website element:
+
+- Record the action type and semantic target.
+- Update the current website context.
+- Trigger an appropriate contextual opportunity.
+- Select a relevant dialogue and compatible animation if eligible.
+
+Do not interrupt the website's original click or navigation.
+
+Do not show a dialogue merely because some unrelated part of the background was clicked.
+
+## 4. Visible-section awareness
+
+Use `IntersectionObserver` or a suitable existing method to understand which meaningful section is visible.
+
+The cats may know that Sonakshi is currently exploring:
+
+- The chapter directory.
+- The book.
+- A specific chapter.
+- Special Memories.
+- Things We Hold Dear.
+- The birthday corridor.
+- A contributor's story.
+- The date journey.
+
+They must not claim to know exactly where her eyes are looking.
+
+Use actual semantic visibility and interaction signals rather than simulated eye tracking.
+
+# PART D — FIX THE EXISTING SCROLL-RELATED MOVEMENT
+
+The current implementation contains automatic movement in response to scroll accumulation and route transitions.
+
+Review:
+
+- `onScroll` in `PetWorldContext.tsx`.
+- `PetPhysicsStore.applyScrollDelta()`.
+- `onScrollNeedRelocate`.
+- The route-change effect in `PetWorldContext.tsx`.
+
+The cats must not look as though they mechanically follow the browser's scrolling.
+
+Required behaviour:
+
+1. Scrolling updates website context.
+2. Scrolling reveals meaningful sections.
+3. Cats may look towards a newly visible section.
+4. Cats may become curious.
+5. Cats must not automatically move in the scroll direction.
+6. Perched cats must not mechanically shift position with every scroll event.
+7. Autonomous roaming must be decided by the behaviour engine, not by a fixed scroll-distance threshold.
+8. Route changes must not automatically make both cats run to new positions.
+
+Keep a sensible system for safe positioning and independent exploration.
+
+**The cats should choose their movements independently, not move simply because Sonakshi scrolls.**
+
+# PART E — CREATE THE 1,000-ENTRY DIALOGUE LIBRARY
+
+Expand the current `petDialogueRegistry.ts` while preserving the original 150 entries verbatim.
+
+The new system must contain at least 1,000 genuinely unique, usable dialogue entries.
+
+Target speaker distribution:
+
+- 400 Zara solo dialogue entries.
+- 400 Ash solo dialogue entries.
+- 200 additional two-cat conversational turns.
+
+Create complete linked conversations, not unrelated dialogue fragments.
+
+Aim for at least 60 complete Zara/Ash conversations with varied two-to-four-turn exchanges and a smaller number of longer conversations.
+
+## Exact scenario allocation
+
+| Scenario | Entries |
+|---|---:|
+| Homepage and navigation | 70 |
+| Digital book and eight chapters | 120 |
+| Special Memories and cricket | 70 |
+| Things We Hold Dear and birthday | 100 |
+| Birthday Letter Corridor and contributors | 100 |
+| First Date, map and outings | 90 |
+| Photographs and galleries | 70 |
+| Videos and music | 50 |
+| Cursor, hover and meaningful clicks | 100 |
+| Petting and direct cat interactions | 90 |
+| Zara and Ash relationship conversations | 100 |
+| Moods, idle behaviour and return visits | 40 |
+| **Total** | **1,000** |
+
+These are minimum unique usable records.
+
+Do not count:
+- Duplicate text.
+- Blank placeholders.
+- Template strings without actual dialogue.
+- Unimplemented entries.
+- Multiple copies of the same sentence with different emojis.
+
+## Preserve original dialogue
+
+All 150 existing entries must be retained exactly as written, including speaker, wording and family identity.
+
+Do not silently rewrite the original dialogue.
+
+Add new material around it.
+
+## Organise the library by scenario
+
+Create a maintainable structure.
+
+For example:
+
+`src/components/pets/dialogues/homeDialogue.ts`
+
+`src/components/pets/dialogues/bookDialogue.ts`
+
+`src/components/pets/dialogues/chapterDialogue.ts`
+
+`src/components/pets/dialogues/specialMemoriesDialogue.ts`
+
+`src/components/pets/dialogues/birthdayDialogue.ts`
+
+`src/components/pets/dialogues/letterCorridorDialogue.ts`
+
+`src/components/pets/dialogues/firstDateDialogue.ts`
+
+`src/components/pets/dialogues/galleryDialogue.ts`
+
+`src/components/pets/dialogues/mediaDialogue.ts`
+
+`src/components/pets/dialogues/pointerDialogue.ts`
+
+`src/components/pets/dialogues/pettingDialogue.ts`
+
+`src/components/pets/dialogues/catRelationshipDialogue.ts`
+
+`src/components/pets/dialogues/idleMoodDialogue.ts`
+
+Use a shared catalogue that imports and validates these scenario libraries.
+
+Do not make one enormous unmaintainable array.
+
+## Dialogue record schema
+
+Each dialogue must include:
+
+- Unique stable ID.
+- Speaker.
+- Recipient.
+- Scenario.
+- Actual trigger type.
+- Required route or page.
+- Required section or target ID.
+- Dialogue text.
+- Character mood.
+- Animation clip.
+- Dialogue priority.
+- Minimum display duration.
+- Cooldown.
+- Anti-repeat group.
+- Optional conversation ID.
+- Optional follow-up ID.
+- Optional suggestion action.
+- Eligibility conditions.
+
+Every entry must have a meaningful reason to trigger.
+
+Ambient lines must have an explicit autonomous trigger, such as a completed idle state, a mood transition or a relationship action. They must not be unconditionally random.
+
+Validate every referenced animation clip and route.
+
+# PART F — CATS MUST HAVE INDIVIDUAL MOODS AND SESSION NEEDS
+
+Build a `PetMoodEngine` for Zara and Ash.
+
+Each cat needs independent session-only personality state.
+
+Suggested dimensions:
+
+- Energy.
+- Curiosity.
+- Playfulness.
+- Affection seeking.
+- Comfort.
+- Social interest.
+- Rest need.
+- Current mood.
+- Recent behaviour history.
+
+Use a bounded scale for internal values and update them through actual cat actions and interactions.
+
+Do not infer Sonakshi's private emotional state.
+
+Do not change a cat's mood just because a user scrolls quickly or pauses.
+
+## Zara's mood states
+
+- Curious.
+- Playful.
+- Mischievous.
+- Excited.
+- Affectionate.
+- Attention-seeking.
+- Sleepy.
+- Sulky.
+- Surprised.
+- Proud.
+- Restless.
+- Content.
+
+## Ash's mood states
+
+- Calm.
+- Observant.
+- Affectionate.
+- Protective.
+- Slightly grumpy.
+- Amused.
+- Sleepy.
+- Content.
+- Concerned.
+- Playful.
+- Curious.
+- Gentle.
+
+Mood transitions must have:
+- A reason.
+- A duration.
+- A recovery path.
+- Cooldown.
+- Compatible animations.
+- Eligible dialogue.
+
+Mood changes should feel natural and gradual.
+
+Do not rotate moods randomly every few seconds.
+
+# PART G — BUILD A UTILITY-BASED AUTONOMOUS BEHAVIOUR DIRECTOR
+
+Create a dedicated `PetBehaviourDirector` or improve the existing solo selector and autonomous decision loop.
+
+Do not use a simple random action selector as the primary intelligence.
+
+The director must consider:
+
+- Current mood.
+- Energy and rest need.
+- Curiosity.
+- Recent behaviours.
+- Available safe positions.
+- Current page context.
+- Recently interacted website elements.
+- Other cat's mood and position.
+- Relationship willingness.
+- Animation availability.
+- Behaviour cooldowns.
+- Current interaction priority.
+- Reduced-motion settings.
+- Video and reading suppression.
+
+Score candidate behaviours based on context.
+
+Choose the most suitable eligible action, using weighted variation to avoid mechanical repetition.
+
+Examples:
+
+**When Mom is exploring quietly:**
+- One cat may investigate a safe nearby location.
+- The other may rest or observe.
+- They should not both run around every time.
+
+**When Mom opens the diary:**
+- Zara may become curious.
+- Ash may look towards the book.
+- They may have a short conversation about the visible chapter.
+
+**When Mom opens an interesting memory:**
+- One cat may observe it.
+- The other may make a related comment.
+- Neither should obscure the photograph or letter.
+
+**When both cats have high playfulness and suitable conditions:**
+- A chase, play fight or toy sequence may be selected.
+
+**When energy is low:**
+- One or both may rest.
+- A later wake-up sequence should be natural.
+
+Do not start a new action if a previous animation or paired interaction is still active.
+
+Retain and enhance the existing `PetChoreographer`.
+
+It already supports 18 relationship sequences. Reuse those sequences, improve their transitions and add missing animations where genuinely necessary.
+
+Do not create a competing second choreographer.
+
+# PART H — EXPAND THE ZARA & ASH RELATIONSHIP SYSTEM
+
+Give their relationship genuine continuity.
+
+They should not behave like two unrelated cats who randomly happen to stand together.
+
+Use the existing `RelationshipMemory` and extend it carefully.
+
+Track only temporary session information such as:
+
+- Last initiator.
+- Recent play actions.
+- Recent affection actions.
+- Recent disagreement and reconciliation.
+- Current resting-together state.
+- Social willingness.
+- Last mutual interaction.
+- Last sequence type.
+- Search-for-partner state.
+
+Keep this session-only.
+
+## Required interaction families
+
+### Affection
+- Nose greeting.
+- Head rubbing.
+- Cheek rubbing.
+- Slow-blink exchange.
+- Partner grooming.
+- Reciprocal grooming.
+- Sitting side by side.
+- Cuddling.
+- Sleeping together.
+- Following.
+- Reunion.
+
+### Play
+- Play bow.
+- Ambush.
+- Chase.
+- Dodge.
+- Pounce.
+- Gentle wrestling.
+- Rolling.
+- Paw tapping.
+- Toy play.
+- Playful separation.
+
+### Everyday life
+- One sleeping while the other watches.
+- One exploring while the other rests.
+- Searching for each other.
+- Waiting for a returning partner.
+- Waking together.
+- Grooming after play.
+- Choosing a separate resting spot.
+- Moving together to a quiet area.
+
+Give each sequence a complete multi-beat timeline.
+
+Dialogue and animation must be connected.
+
+For example, when Zara says "Catch me if you can!", Zara must actually initiate the chase sequence. Ash must respond through an appropriate chase animation and dialogue turn.
+
+Do not display a chase dialogue when the cats are simply sitting still.
+
+# PART I — WEBSITE-SPECIFIC DIALOGUE AND SUGGESTIONS
+
+Use the actual project routes and memory content.
+
+The cats must suggest real available website actions.
+
+## Homepage and `/chapters`
+
+- Welcome Mom.
+- Suggest exploring the universe.
+- Suggest opening the book.
+- Notice a returning visit.
+- Talk about available memory sections.
+
+## `/how-it-started`
+
+Use the eight real chapters.
+
+1. The Day of Raised Hands.
+2. The First Hello.
+3. The Game That Changed Things.
+4. The Bunny Gift.
+5. The IKEA Visit.
+6. The Night We Took the Long Way.
+7. Our First Date.
+8. Our Outings.
+
+Give each chapter its own contextual dialogue pool.
+
+Do not leak Chapter IV dialogue into Chapter VII.
+
+## `/special-memories`
+
+Understand the cricket-themed memories and Sonakshi's cricket interests from the existing website data.
+
+The cats can suggest opening the cricket story or viewing the relevant memory.
+
+## `/things-we-hold-dear`
+
+React to actual favourites and verified content:
+- Favourite colours.
+- Peonies.
+- Personal details.
+- Birthday experience.
+- Contributor letters.
+- People stories.
+
+Never invent a favourite or a personal fact.
+
+## Individual contributor stories
+
+Support `/people/:slug`.
+
+The cats can acknowledge when a contributor story is opened, but must not reveal private letter content through ambient dialogue.
+
+## First Date
+
+Use the actual map and journey data.
+
+When the map is active:
+- Cats can observe the route.
+- React to genuine destination selection.
+- Comment on the displayed location.
+- Suggest viewing the relevant photograph.
+
+Do not invent extra destinations.
+
+## Birthday Letter Corridor
+
+React to:
+- Entering the corridor.
+- Reaching a contributor station.
+- Opening a letter.
+- Closing a letter.
+- Returning to the corridor.
+
+Do not interrupt a person reading a long letter.
+
+## Page-specific suggestions
+
+Create a suggestion action system.
+
+Examples:
+
+- "Mom, should we open the diary?"
+- "There's another memory waiting in Special Memories."
+- "Mom, want to see the first-date photographs?"
+- "Should we visit the birthday folder?"
+- "There are more letters waiting for you."
+
+Every suggestion must map to a verified route or registered UI action.
+
+Clicking an optional suggestion must navigate to its actual destination.
+
+The cats must never navigate automatically.
+
+Do not repeatedly suggest content Mom has just visited.
+
+# PART J — SPEECH BUBBLES AND CONVERSATION PACING
+
+The current dialogue bubble implementation is too small and its timing is too short.
+
+The current `computeBubbleDurationMs()` uses a maximum of 4.8 seconds.
+
+Improve this.
+
+Calculate dialogue duration based on actual word count and a comfortable reading speed.
+
+Suggested starting formula:
+
+- Short line: at least 4–5 seconds.
+- Medium line: 5–8 seconds.
+- Longer line: 8–12 seconds or longer when required.
+- Multi-turn conversation: wait for each turn to finish before displaying the next.
+
+Do not use a single fixed lifetime for every message.
+
+Make text responsive and readable.
+
+Increase bubble width and spacing where necessary while respecting screen boundaries.
+
+Never cover:
+- Important photographs.
+- Video controls.
+- Navigation.
+- Buttons.
+- Long letter content.
+- Form interactions.
+
+Only one cat should speak at a time.
+
+Two-cat conversations must have:
+- Clear speaker identity.
+- Correct turn order.
+- Natural pauses.
+- Compatible animation.
+- A coherent end state.
+
+Do not interrupt a conversation unnecessarily.
+
+# PART K — DIALOGUE SELECTION, COOLDOWNS AND ANTI-REPETITION
+
+Retain the existing single active thread guarantee.
+
+Add richer context-aware selection.
+
+## Priority
+
+1. Direct interaction with a cat.
+2. Explicit meaningful website action.
+3. Context-specific page or media reaction.
+4. Active two-cat conversation.
+5. Helpful page suggestion.
+6. Ambient comment.
+
+Do not allow low-priority ambient dialogue to interrupt a direct interaction.
+
+## Frequency
+
+The cats should feel conversational but not irritating.
+
+Starting targets:
+
+- Meaningful hover reaction: only after eligible dwell and cooldown.
+- Explicit website click: contextually relevant reaction when eligible.
+- Petting: prompt response.
+- Active exploration: approximately one ambient conversation every 20–40 seconds, subject to a maximum of three unsolicited comments per minute.
+- Calm idle: approximately every 45–75 seconds, with occasional shorter or longer variation.
+- Two-cat autonomous conversation: only when both cats and the current context are suitable.
+
+Direct responses to intentional interactions use separate cooldowns.
+
+Provide quiet mode and controls for dialogue frequency.
+
+Never use a dialogue just because its random timer fired.
+
+If no suitable entry exists, remain silent.
+
+# PART L — PRIVACY AND TRANSPARENCY
+
+The system should respond to interactions inside this website only.
+
+Use local, temporary context.
+
+Do not create covert behavioural surveillance.
+
+Strictly do not:
+- Access webcam.
+- Access microphone.
+- Capture screenshots.
+- Record screen content.
+- Capture keystrokes.
+- Read passwords.
+- Read form inputs.
+- Track activity on unrelated websites.
+- Scrape arbitrary DOM text.
+- Build a permanent psychological profile.
+- Upload mouse trails or raw cursor coordinates.
+- Send browsing event logs to Firebase, Firestore or external analytics.
+
+Use semantic IDs and broad visible-section context only.
+
+Raw pointer coordinates may be used ephemerally for immediate gaze animation.
+
+Do not persist them.
+
+The current preferences may remain in localStorage, but behavioural event history and mood state must remain in memory for the current session only.
+
+Add a clear companion-awareness explanation and an option to disable contextual reactions.
+
+Preserve the default muted sound setting.
+
+Continue using the current cat sound effects. Do not add human English text-to-speech without explicit approval.
+
+# PART M — IMPROVE THE ACTUAL ANIMATION ASSETS
+
+The project has 98 approved transparent PNG assets but many registered clips are still single-frame poses or small repeated loops.
+
+Audit every animation clip against its actual frame assets.
+
+Do not claim a single PNG is a complete animation.
+
+Preserve:
+- Original Zara artwork.
+- Original Ash artwork.
+- Existing separate identity assets.
+- Current movement physics.
+- Existing relationship sequences.
+
+## Improve critical animation sequences
+
+Create or prepare sufficiently smooth sequences for:
+
+- Walking.
+- Genuine four-legged trot.
+- Running.
+- Sprinting.
+- Turning.
+- Jump anticipation.
+- Jumping.
+- Landing.
+- Tail swishing.
+- Ear twitching.
+- Blinking.
+- Looking around.
+- Grooming.
+- Mutual grooming.
+- Head rubbing.
+- Play fighting.
+- Rolling.
+- Sleeping.
+- Waking.
+- Stretching.
+- Purring and breathing.
+
+The existing `trot_side` uses the walking frame sequence. Do not call it a genuine trot until proper trot frames are available.
+
+For secondary movement:
+- Use separate layered tail and ear assets if the source artwork supports clean separation.
+- Otherwise produce actual frame sequences from the approved design.
+- Do not simulate independent fur movement by distorting the entire cat image.
+- Do not add random CSS wobbling to every body part.
+
+Preload and decode animation assets before switching frames.
+
+Keep image dimensions, transparent padding and ground baselines consistent to prevent flicker.
+
+The existing `PetRenderer.tsx` should remain the primary renderer unless a proven improvement is required.
+
+Do not replace the cats with 3D models.
+
+# PART N — IMPROVE THE TESTING SYSTEM
+
+The supplied project currently has no dedicated pet behaviour test suite.
+
+Add a reliable test system using existing project tooling where possible.
+
+The project already has TypeScript and `tsx` available.
+
+Do not add unnecessary test dependencies.
+
+Create a test command such as:
+
+`npm run test:pets`
+
+## Data tests
+
+- At least 1,000 unique dialogue entries.
+- Correct Zara/Ash/shared counts.
+- Unique stable IDs.
+- Zero missing animation clips.
+- Zero invalid trigger identifiers.
+- Zero broken route targets.
+- Zero empty conversation turns.
+- No duplicate dialogue entries.
+- All 150 original entries preserved exactly.
+
+## Context tests
+
+- Homepage.
+- Book.
+- All eight chapters.
+- Special Memories.
+- Things We Hold Dear.
+- First Date map.
+- Gallery.
+- Lightbox.
+- Video.
+- Music.
+- Letter Corridor.
+- Contributor pages.
+- Petting and direct interactions.
+- Hover dwell.
+- Meaningful clicks.
+- Scrolling.
+
+## Behaviour tests
+
+- Independent cat decisions.
+- Mood transitions.
+- Utility scoring.
+- Anti-repeat logic.
+- Two-cat conversation continuity.
+- Relationship history.
+- Cooldowns.
+- Single active conversation.
+- Suppression during reading and video.
+- No automatic cat locomotion caused solely by scrolling.
+
+## Animation tests
+
+- All required clips exist.
+- All frame assets load.
+- No invalid paths.
+- Correct sprite identity.
+- Correct frame count.
+- No duplicate animation loops.
+- No state transition conflicts.
+- No flicker when changing animation.
+
+Use deterministic seeded randomness for repeatable tests.
+
+Also test the real browser preview. Automated success is not proof of visual quality.
+
+# PART O — IMPLEMENTATION ORDER
+
+Implement in this exact order.
+
+### Phase 1 — Existing architecture repair
+
+- Fix automatic scroll-driven movement.
+- Improve context propagation.
+- Repair any redundant movement or timer behaviour.
+- Preserve existing character identities.
+
+### Phase 2 — Semantic website awareness
+
+- Create context event types.
+- Add meaningful data attributes to important website elements.
+- Track visible sections, meaningful hovers and clicks.
+- Keep context local and temporary.
+
+### Phase 3 — Dialogue library expansion
+
+- Preserve the original 150.
+- Create the additional 850 unique entries.
+- Organise the data by scenario.
+- Validate all entries and threads.
+
+### Phase 4 — Mood and autonomy engine
+
+- Implement individual cat moods.
+- Implement utility-based decision scoring.
+- Improve independent exploration.
+- Improve relationship continuity.
+- Connect behaviour and dialogue.
+
+### Phase 5 — Animation upgrade
+
+- Expand genuine movement frames.
+- Improve sprite preloading.
+- Improve stable frame transitions.
+- Add secondary animations.
+- Enhance cat-to-cat interactions.
+
+### Phase 6 — Interface and quality assurance
+
+- Improve dialogue bubbles.
+- Add context-aware suggestions.
+- Add user frequency controls.
+- Implement tests.
+- Verify Windows Chrome and Edge.
+- Verify mobile.
+- Verify reduced-motion mode.
+
+Do not stop after writing the first few modules.
+
+Do not report a later phase complete if it has only been planned.
+
+Do not silently replace unavailable animation assets with static placeholders.
+
+# PART P — FINAL DELIVERY REPORT
+
+After implementation, report:
+
+1. Exact initial architecture findings.
+2. Files modified and added.
+3. Existing systems preserved.
+4. Final number of unique dialogue entries.
+5. Speaker distribution.
+6. Scenario distribution.
+7. Actual website triggers implemented.
+8. Cursor and hover behaviour.
+9. Meaningful click behaviour.
+10. Mood states and transitions.
+11. Autonomous behaviour decisions.
+12. Two-cat relationship behaviours.
+13. Animation assets added or improved.
+14. Privacy protections.
+15. Automated pet test results.
+16. Build and TypeScript results.
+17. Windows Chrome and Edge verification.
+18. Mobile verification.
+19. Reduced-motion verification.
+20. Remaining limitations.
+
+Provide examples in the live preview of:
+- Zara noticing a photograph and reacting to its context.
+- Ash suggesting an actual section Mom has not explored.
+- Zara and Ash discussing an open diary chapter.
+- The cats having a natural multi-turn conversation.
+- Zara initiating a chase and Ash responding.
+- Ash grooming Zara and Zara reciprocating.
+- Both cats resting together.
+- A direct petting interaction.
+- A meaningful click triggering a relevant dialogue.
+
+**FINAL GOAL: Turn the existing Zara and Ash system into a genuinely autonomous, context-aware, animated companion experience. They must understand the actual website sections and meaningful interactions, have their own evolving personalities and moods, speak through a rich library of at least 1,000 original contextual dialogue entries, and behave naturally together. Keep all behaviour local, transparent and privacy-respecting. Preserve their original artwork and build on the existing project instead of replacing it. BEGIN IMPLEMENTATION NOW.**

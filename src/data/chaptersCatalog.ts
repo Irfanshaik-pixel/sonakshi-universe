@@ -208,16 +208,28 @@ export function findContributorBySlug(
 
 const VISITED_STORAGE_KEY = 'sonakshi_visited_chapter_paths_v2';
 
+const EXTRA_TRACKABLE_PATHS = new Set<string>([
+  '/how-it-started',
+  '/how-it-started/six-hour-conversation',
+  '/special-memories',
+  '/things-we-hold-dear',
+]);
+
+function isTrackablePath(path: string): boolean {
+  return (
+    EXTRA_TRACKABLE_PATHS.has(path) ||
+    CHAPTERS_DIRECTORY.some((ch) => ch.path === path) ||
+    /^\/people\/[a-z0-9-]+$/i.test(path)
+  );
+}
+
 export function readVisitedChapterPaths(): string[] {
   try {
     const raw = window.localStorage.getItem(VISITED_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (p): p is string =>
-        typeof p === 'string' && CHAPTERS_DIRECTORY.some((ch) => ch.path === p)
-    );
+    return parsed.filter((p): p is string => typeof p === 'string' && isTrackablePath(p));
   } catch {
     return [];
   }
@@ -225,7 +237,7 @@ export function readVisitedChapterPaths(): string[] {
 
 export function markChapterPathVisited(path: string): string[] {
   const existing = readVisitedChapterPaths();
-  if (!CHAPTERS_DIRECTORY.some((ch) => ch.path === path)) {
+  if (!isTrackablePath(path)) {
     return existing;
   }
   if (existing.includes(path)) {

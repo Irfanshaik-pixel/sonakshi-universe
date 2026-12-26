@@ -1,13 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Eye, EyeOff, KeyRound, LogOut } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
-import { FIELD_LIMITS } from '../lib/firebase';
+import { useSoundtrack } from '../context/SoundtrackContext';
 import { BotanicalPetalSvg, type FloralTone } from './opening/FloralSvgArtwork';
 import { SealedEnvelopeArtwork } from './opening/VerificationArtwork';
 
 interface SanctuaryGateProps {
   onBackToOpening?: () => void;
+  onUnlocked?: () => void;
 }
 
 const INCORRECT_MESSAGE = "That's not the code. Try again ♡";
@@ -52,19 +53,13 @@ const INPUT_FALLING_PETALS: Array<{
   { id: 5, tone: 'blush', variant: 1, leftPercent: 89, driftX: 8, fallY: 64, size: 13, delay: 0.12, rotateStart: -25, rotateEnd: 18 },
 ];
 
-export function SanctuaryGate({ onBackToOpening }: SanctuaryGateProps) {
-  const {
-    user,
-    authReady,
-    accessTier,
-    visitorProfile,
-    authError,
-    verifyAccessCode,
-    finalizeServerUnlock,
-    signInWithGoogle,
-    signOutUser,
-    submitVisitorAccess,
-  } = useUniverse();
+export function SanctuaryGate({ onBackToOpening, onUnlocked }: SanctuaryGateProps) {
+  const { verifyAccessCode, finalizeServerUnlock } = useUniverse();
+  const { enterLockScreen } = useSoundtrack();
+
+  useEffect(() => {
+    enterLockScreen();
+  }, [enterLockScreen]);
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const clearTimerRef = useRef<number | null>(null);
@@ -80,12 +75,6 @@ export function SanctuaryGate({ onBackToOpening }: SanctuaryGateProps) {
   const [shakeTrigger, setShakeTrigger] = useState(0);
   const [dustyRoseGlow, setDustyRoseGlow] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [curatorPanelOpen, setCuratorPanelOpen] = useState(false);
-
-  const [displayName, setDisplayName] = useState(user?.displayName || '');
-  const [relationship, setRelationship] = useState('Close Friend');
-  const [inviteCode, setInviteCode] = useState('');
-  const [curatorMsg, setCuratorMsg] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -104,12 +93,6 @@ export function SanctuaryGate({ onBackToOpening }: SanctuaryGateProps) {
       if (unlockDoneTimerRef.current) window.clearTimeout(unlockDoneTimerRef.current);
     };
   }, []);
-
-  useEffect(() => {
-    if (user?.displayName && !displayName) {
-      setDisplayName(user.displayName);
-    }
-  }, [user?.displayName, displayName]);
 
   const stars = useMemo(
     () =>
@@ -164,56 +147,37 @@ export function SanctuaryGate({ onBackToOpening }: SanctuaryGateProps) {
 
       if (!result.ok) {
         setSubmitting(false);
-        triggerIncorrectFeedback(
-          result.status === 429 && result.error ? result.error : INCORRECT_MESSAGE
-        );
+        if (result.invalidCode) {
+          triggerIncorrectFeedback(result.error || INCORRECT_MESSAGE);
+        } else {
+          setErrorMsg(
+            result.error || 'Unable to verify right now. Please try again shortly.'
+          );
+        }
         return;
       }
 
       setSubmitting(false);
       setIsUnlocking(true);
 
+      const completeUnlock = () => {
+        finalizeServerUnlock();
+        onUnlocked?.();
+      };
+
       if (reducedMotion) {
         setIsFadingOut(true);
-        unlockDoneTimerRef.current = window.setTimeout(() => {
-          void finalizeServerUnlock();
-        }, 120);
+        unlockDoneTimerRef.current = window.setTimeout(completeUnlock, 120);
       } else {
         unlockFadeTimerRef.current = window.setTimeout(() => {
           setIsFadingOut(true);
         }, 1180);
 
-        unlockDoneTimerRef.current = window.setTimeout(() => {
-          void finalizeServerUnlock();
-        }, 1720);
+        unlockDoneTimerRef.current = window.setTimeout(completeUnlock, 1720);
       }
     } catch {
       setSubmitting(false);
-      triggerIncorrectFeedback(INCORRECT_MESSAGE);
-    }
-  };
-
-  const handleCuratorVisitorSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setCuratorMsg(null);
-    const trimmedInvite = inviteCode.trim();
-    if (trimmedInvite && !FIELD_LIMITS.idRegex.test(trimmedInvite)) {
-      setCuratorMsg('Invitation codes may only use letters, numbers, hyphens, and underscores.');
-      return;
-    }
-    try {
-      const res = await submitVisitorAccess({
-        displayName: displayName || user?.displayName || 'Friend',
-        relationship,
-        inviteCode: trimmedInvite,
-      });
-      setCuratorMsg(
-        res === 'approved'
-          ? 'Invitation verified. Opening your contributor workspace...'
-          : 'Contributor request submitted for curator approval.'
-      );
-    } catch {
-      setCuratorMsg('That invitation code could not be verified.');
+      setErrorMsg('Unable to verify right now. Please check your connection and try again.');
     }
   };
 
@@ -430,9 +394,9 @@ export function SanctuaryGate({ onBackToOpening }: SanctuaryGateProps) {
           </p>
         </form>
 
-        {/* Quiet navigation & Curator Google sign-in */}
-        <div className="w-full mt-7 pt-5 border-t border-[#F7F1EB]/10 flex flex-wrap items-center justify-between gap-4 text-xs text-[#C4B7CE]/80">
-          {onBackToOpening ? (
+        {/* Quiet return to opening screen */}
+        {onBackToOpening && (
+          <div className="w-full mt-7 pt-5 border-t border-[#F7F1EB]/10 flex items-center justify-center text-xs text-[#C4B7CE]/80">
             <button
               type="button"
               onClick={onBackToOpening}
@@ -441,96 +405,6 @@ export function SanctuaryGate({ onBackToOpening }: SanctuaryGateProps) {
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Return to Opening</span>
             </button>
-          ) : (
-            <span />
-          )}
-
-          <button
-            type="button"
-            onClick={() => setCuratorPanelOpen((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 hover:text-[#E6C79C] transition-colors cursor-pointer"
-          >
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>Curator &amp; Friends Sign-In</span>
-          </button>
-        </div>
-
-        {/* Optional Google Auth drawer for Curator or Invited Friends */}
-        {curatorPanelOpen && (
-          <div className="w-full mt-4 text-left bg-[#1A1024]/92 border border-[#F7F1EB]/12 rounded-2xl p-5 space-y-4">
-            {!authReady ? (
-              <p className="text-xs text-[#C4B7CE]">Checking Google account…</p>
-            ) : !user ? (
-              <div className="space-y-3">
-                <p className="text-xs text-[#C4B7CE] leading-relaxed">
-                  Curators and invited friends contributing wishes can verify with Google.
-                </p>
-                {authError && <p className="text-xs text-[#F2B8C6]">{authError}</p>}
-                <button
-                  type="button"
-                  onClick={() => void signInWithGoogle()}
-                  className="w-full py-2.5 px-4 rounded-lg border border-[#E6C79C]/45 text-xs font-medium text-[#E6C79C] hover:bg-[#E6C79C]/10 transition-colors cursor-pointer"
-                >
-                  Continue with Google
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[#F7F1EB] truncate">{user.email}</span>
-                  <button
-                    type="button"
-                    onClick={() => void signOutUser()}
-                    className="inline-flex items-center gap-1 text-[#C4B7CE] hover:text-[#F7F1EB] cursor-pointer shrink-0"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-
-                {accessTier === 'pending' && (
-                  <form onSubmit={handleCuratorVisitorSubmit} className="space-y-2.5">
-                    {!visitorProfile && (
-                      <>
-                        <input
-                          type="text"
-                          required
-                          maxLength={FIELD_LIMITS.displayNameMax}
-                          value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
-                          placeholder="Your name"
-                          className="w-full rounded-lg bg-[#110A18] border border-[#F7F1EB]/15 px-3 py-2 text-xs text-[#F7F1EB]"
-                        />
-                        <input
-                          type="text"
-                          required
-                          maxLength={FIELD_LIMITS.relationshipMax}
-                          value={relationship}
-                          onChange={(e) => setRelationship(e.target.value)}
-                          placeholder="How you know Sonakshi"
-                          className="w-full rounded-lg bg-[#110A18] border border-[#F7F1EB]/15 px-3 py-2 text-xs text-[#F7F1EB]"
-                        />
-                      </>
-                    )}
-                    <input
-                      type="text"
-                      maxLength={FIELD_LIMITS.inviteCodeMax}
-                      value={inviteCode}
-                      onChange={(e) => setInviteCode(e.target.value)}
-                      placeholder="Invitation code (optional)"
-                      className="w-full rounded-lg bg-[#110A18] border border-[#F7F1EB]/15 px-3 py-2 text-xs text-[#F7F1EB]"
-                    />
-                    {curatorMsg && <p className="text-xs text-[#B8D8EE]">{curatorMsg}</p>}
-                    <button
-                      type="submit"
-                      className="w-full py-2 rounded-lg bg-[#E6C79C] text-[#110A18] text-xs font-medium cursor-pointer"
-                    >
-                      {inviteCode.trim() ? 'Verify Invitation' : 'Request Approval'}
-                    </button>
-                  </form>
-                )}
-              </div>
-            )}
           </div>
         )}
       </motion.div>

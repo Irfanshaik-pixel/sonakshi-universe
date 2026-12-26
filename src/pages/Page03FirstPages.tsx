@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
-import { BookOpen, ChevronLeft, ChevronRight, Plus, Scissors, Sparkles } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { BookOpen, ChevronLeft, ChevronRight, Scissors, Sparkles } from 'lucide-react';
+import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { useUniverse } from '../context/UniverseContext';
 import { markChapterPathVisited } from '../data/chaptersCatalog';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
-import type { MediaCategory, RelatedChapter } from '../types/archive';
 import { CarnationSvg, LeatherDiaryCraftSvg } from '../components/chapters/ChapterArtwork';
 import {
   EditorialPhoto,
@@ -13,22 +14,18 @@ import {
   MediaLightboxModal,
   type LightboxSlide,
 } from '../components/media/EditorialMedia';
+import { MemoryKeepsakeBar } from '../components/keepsake/MemoryKeepsakeBar';
 import { ChapterFooterPager } from '../components/navigation/ChapterFooterPager';
 
 type SpreadKey = 'first-date' | 'diary-craft' | 'truth-dare';
 
-export function Page03FirstPages({
-  onOpenMediaUpload,
-}: {
-  onOpenMediaUpload?: (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => void;
-}) {
-  const { universeProfile, mediaItems, isAdmin } = useUniverse();
+export function Page03FirstPages() {
+  const { universeProfile, mediaItems } = useUniverse();
+  const { hash } = useLocation();
+  const reducedMotion = Boolean(useReducedMotion());
   const [coverOpen, setCoverOpen] = useState(true);
   const [spread, setSpread] = useState<SpreadKey>('first-date');
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
   const [truthRevealed, setTruthRevealed] = useState(true);
   const [lightboxSlides, setLightboxSlides] = useState<LightboxSlide[]>([]);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -36,6 +33,19 @@ export function Page03FirstPages({
   useEffect(() => {
     markChapterPathVisited('/chapters/the-first-pages-we-made');
   }, []);
+
+  useEffect(() => {
+    if (hash === '#diary') {
+      setCoverOpen(true);
+      setSpread('diary-craft');
+    } else if (hash === '#truth-dare') {
+      setCoverOpen(true);
+      setSpread('truth-dare');
+    } else if (hash === '#first-date') {
+      setCoverOpen(true);
+      setSpread('first-date');
+    }
+  }, [hash]);
 
   const firstDateMedia = useMemo(
     () =>
@@ -95,9 +105,39 @@ export function Page03FirstPages({
   const spreadOrder: SpreadKey[] = ['first-date', 'diary-craft', 'truth-dare'];
   const currentSpreadIndex = spreadOrder.indexOf(spread);
 
+  const selectSpread = useCallback(
+    (nextSpread: SpreadKey) => {
+      const nextIdx = spreadOrder.indexOf(nextSpread);
+      if (nextIdx === -1 || nextIdx === currentSpreadIndex) return;
+      setSlideDirection(nextIdx > currentSpreadIndex ? 1 : -1);
+      setSpread(nextSpread);
+    },
+    [currentSpreadIndex]
+  );
+
+  const goNextSpread = useCallback(() => {
+    if (currentSpreadIndex >= spreadOrder.length - 1) return;
+    setSlideDirection(1);
+    setSpread(spreadOrder[currentSpreadIndex + 1]);
+  }, [currentSpreadIndex]);
+
+  const goPrevSpread = useCallback(() => {
+    if (currentSpreadIndex <= 0) return;
+    setSlideDirection(-1);
+    setSpread(spreadOrder[currentSpreadIndex - 1]);
+  }, [currentSpreadIndex]);
+
+  const spreadSwipe = useSwipeGesture({
+    enabled: coverOpen,
+    canGoNext: currentSpreadIndex < spreadOrder.length - 1,
+    canGoPrev: currentSpreadIndex > 0,
+    onNext: goNextSpread,
+    onPrev: goPrevSpread,
+  });
+
   return (
     <main
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-x-clip"
       style={{
         background:
           'linear-gradient(170deg, #271612 0%, #1C100E 52%, #130B14 100%)',
@@ -119,7 +159,8 @@ export function Page03FirstPages({
           </p>
         </header>
 
-        <section aria-label="Handmade leather diary">
+        <section id="first-date" aria-label="Handmade leather diary" className="scroll-mt-24">
+          <span id="diary" className="sr-only" aria-hidden="true" />
           {!coverOpen ? (
             <motion.div
               initial={{ opacity: 0.6, scale: 0.98 }}
@@ -167,8 +208,8 @@ export function Page03FirstPages({
                       <button
                         key={tab.key}
                         type="button"
-                        onClick={() => setSpread(tab.key)}
-                        className={`min-h-[40px] px-4 py-2 rounded-lg text-xs tracking-[0.12em] uppercase transition-colors cursor-pointer ${
+                        onClick={() => selectSpread(tab.key)}
+                        className={`min-h-[44px] px-4 py-2 rounded-lg text-xs tracking-[0.12em] uppercase transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#FAF0DE] text-[#2B1712] font-semibold'
                             : 'bg-black/25 text-[#DFCBBB] hover:text-[#FAF0DE] border border-[#E6C79C]/20'
@@ -183,19 +224,39 @@ export function Page03FirstPages({
                 <button
                   type="button"
                   onClick={() => setCoverOpen(false)}
-                  className="text-xs text-[#E6C79C]/85 hover:text-[#FAF0DE] underline-offset-4 hover:underline cursor-pointer px-2 py-1"
+                  className="min-h-[44px] inline-flex items-center text-xs text-[#E6C79C]/85 hover:text-[#FAF0DE] underline-offset-4 hover:underline cursor-pointer px-2 py-1"
                 >
                   Close Cover
                 </button>
               </div>
 
-              <motion.div
-                key={spread}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-                className="rounded-2xl bg-[#FAF0DE] text-[#2B1813] paper-grain-surface p-6 sm:p-10 shadow-inner border border-[#D4B896] space-y-8 relative overflow-hidden"
-              >
+              <div className="overflow-hidden rounded-2xl touch-pan-y" {...spreadSwipe.handlers}>
+                <div
+                  style={{
+                    transform: `translate3d(${spreadSwipe.dragOffset}px, 0, 0)`,
+                    opacity: spreadSwipe.isSwiping
+                      ? Math.max(0.82, 1 - Math.abs(spreadSwipe.dragOffset) / 680)
+                      : 1,
+                    transition: spreadSwipe.isSwiping
+                      ? 'none'
+                      : 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease-out',
+                  }}
+                >
+                  <AnimatePresence mode="wait" custom={slideDirection}>
+                    <motion.div
+                      key={spread}
+                      custom={slideDirection}
+                      variants={{
+                        enter: (dir: 1 | -1) => ({ opacity: 0, x: dir * 32 }),
+                        center: { opacity: 1, x: 0 },
+                        exit: (dir: 1 | -1) => ({ opacity: 0, x: dir * -32 }),
+                      }}
+                      initial={reducedMotion ? false : 'enter'}
+                      animate="center"
+                      exit={reducedMotion ? undefined : 'exit'}
+                      transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+                      className="rounded-2xl bg-[#FAF0DE] text-[#2B1813] paper-grain-surface p-6 sm:p-10 shadow-inner border border-[#D4B896] space-y-8 relative overflow-hidden"
+                    >
                 <div
                   aria-hidden="true"
                   className="hidden lg:block pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-8 bg-gradient-to-r from-transparent via-[#8C6447]/15 to-transparent"
@@ -244,14 +305,6 @@ export function Page03FirstPages({
                           title="First-Date Photos"
                           description="No first-date photos added yet."
                           aspectClass="aspect-[16/10]"
-                          isAdmin={isAdmin}
-                          onAdminUpload={() =>
-                            onOpenMediaUpload?.({
-                              chapter: 'chapter_03',
-                              category: 'first_date',
-                              subSlot: 'first_date',
-                            })
-                          }
                         />
                       )}
 
@@ -318,14 +371,6 @@ export function Page03FirstPages({
                           title="Diary-Making Photos"
                           description="No diary-making photos added yet."
                           aspectClass="aspect-[16/10]"
-                          isAdmin={isAdmin}
-                          onAdminUpload={() =>
-                            onOpenMediaUpload?.({
-                              chapter: 'chapter_03',
-                              category: 'diary_making',
-                              subSlot: 'diary_making',
-                            })
-                          }
                         />
                       )}
 
@@ -405,14 +450,6 @@ export function Page03FirstPages({
                           title="Photos Together"
                           description="No photos added here yet."
                           aspectClass="aspect-[4/3]"
-                          isAdmin={isAdmin}
-                          onAdminUpload={() =>
-                            onOpenMediaUpload?.({
-                              chapter: 'chapter_03',
-                              category: 'sonakshi_irfan',
-                              subSlot: 'diary_spread',
-                            })
-                          }
                         />
                       )}
                     </div>
@@ -423,64 +460,42 @@ export function Page03FirstPages({
                   <button
                     type="button"
                     disabled={currentSpreadIndex === 0}
-                    onClick={() => setSpread(spreadOrder[Math.max(0, currentSpreadIndex - 1)])}
-                    className="inline-flex items-center gap-1.5 font-medium disabled:opacity-35 cursor-pointer disabled:cursor-default"
+                    onClick={goPrevSpread}
+                    className="min-h-[44px] px-2 inline-flex items-center gap-1.5 font-medium disabled:opacity-35 cursor-pointer disabled:cursor-default"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Previous</span>
                   </button>
-                  <span className="tracking-[0.16em] uppercase">
+                  <span className="tracking-[0.16em] uppercase tabular-nums text-center">
                     {currentSpreadIndex + 1} of {spreadOrder.length}
                   </span>
                   <button
                     type="button"
                     disabled={currentSpreadIndex === spreadOrder.length - 1}
-                    onClick={() =>
-                      setSpread(spreadOrder[Math.min(spreadOrder.length - 1, currentSpreadIndex + 1)])
-                    }
-                    className="inline-flex items-center gap-1.5 font-medium disabled:opacity-35 cursor-pointer disabled:cursor-default"
+                    onClick={goNextSpread}
+                    className="min-h-[44px] px-2 inline-flex items-center gap-1.5 font-medium disabled:opacity-35 cursor-pointer disabled:cursor-default"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
               </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
             </div>
           )}
         </section>
 
-        {isAdmin && onOpenMediaUpload && (
-          <div className="flex flex-wrap gap-3 justify-end">
-            <button
-              type="button"
-              onClick={() =>
-                onOpenMediaUpload({
-                  chapter: 'chapter_03',
-                  category: 'first_date',
-                  subSlot: 'first_date',
-                })
-              }
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/40 text-xs text-[#E6C79C] hover:bg-[#E6C79C]/25 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add First-Date Photo</span>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onOpenMediaUpload({
-                  chapter: 'chapter_03',
-                  category: 'diary_making',
-                  subSlot: 'diary_making',
-                })
-              }
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FAF0DE]/10 border border-[#FAF0DE]/30 text-xs text-[#FAF0DE] hover:bg-[#FAF0DE]/20 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Diary Workshop Photo</span>
-            </button>
-          </div>
-        )}
+        <section
+          aria-label="Save this chapter"
+          className="rounded-2xl border border-[#E6C79C]/22 bg-black/24 px-5 py-4"
+        >
+          <MemoryKeepsakeBar
+            memoryId="chapter_03"
+            label="Chapter III: Our First Date and That Diary"
+          />
+        </section>
       </div>
 
       <ChapterFooterPager

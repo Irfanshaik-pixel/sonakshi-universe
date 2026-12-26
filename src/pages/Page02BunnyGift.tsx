@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Gift, Plus, Sparkles } from 'lucide-react';
+import { Gift, Sparkles } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
 import { markChapterPathVisited } from '../data/chaptersCatalog';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
-import type { MediaCategory, RelatedChapter } from '../types/archive';
 import { BunnyGiftSvg } from '../components/chapters/ChapterArtwork';
 import { BloomingPeonySvg } from '../components/opening/FloralSvgArtwork';
 import {
@@ -14,18 +13,11 @@ import {
   MediaLightboxModal,
   type LightboxSlide,
 } from '../components/media/EditorialMedia';
+import { MemoryKeepsakeBar } from '../components/keepsake/MemoryKeepsakeBar';
 import { ChapterFooterPager } from '../components/navigation/ChapterFooterPager';
 
-export function Page02BunnyGift({
-  onOpenMediaUpload,
-}: {
-  onOpenMediaUpload?: (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => void;
-}) {
-  const { universeProfile, mediaItems, isAdmin } = useUniverse();
+export function Page02BunnyGift() {
+  const { universeProfile, mediaItems } = useUniverse();
   const [boxStage, setBoxStage] = useState<'sealed' | 'opening' | 'revealed'>('opening');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -82,7 +74,7 @@ export function Page02BunnyGift({
 
   return (
     <main
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-x-clip"
       style={{
         background:
           'linear-gradient(165deg, #171225 0%, #22172F 48%, #161B2E 100%)',
@@ -206,22 +198,6 @@ export function Page02BunnyGift({
                 Photos of the Bunny
               </h2>
             </div>
-            {isAdmin && onOpenMediaUpload && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenMediaUpload({
-                    chapter: 'chapter_02',
-                    category: 'bunny_gift',
-                    subSlot: 'bunny_hero',
-                  })
-                }
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F2B8C6]/15 border border-[#F2B8C6]/45 text-xs text-[#F2B8C6] hover:bg-[#F2B8C6]/25 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Bunny Photo</span>
-              </button>
-            )}
           </div>
 
           {bunnyPhotos.length > 0 ? (
@@ -244,14 +220,6 @@ export function Page02BunnyGift({
               title="Bunny Photos"
               description="No bunny photos uploaded yet."
               aspectClass="aspect-[16/9]"
-              isAdmin={isAdmin}
-              onAdminUpload={() =>
-                onOpenMediaUpload?.({
-                  chapter: 'chapter_02',
-                  category: 'bunny_gift',
-                  subSlot: 'bunny_hero',
-                })
-              }
             />
           )}
 
@@ -269,6 +237,13 @@ export function Page02BunnyGift({
               ))}
             </div>
           )}
+        </section>
+
+        <section
+          aria-label="Save this chapter"
+          className="rounded-2xl border border-[#F2B8C6]/22 bg-black/24 px-5 py-4"
+        >
+          <MemoryKeepsakeBar memoryId="chapter_02" label="Chapter II: The First Gift I Got You" />
         </section>
       </div>
 

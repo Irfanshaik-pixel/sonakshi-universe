@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Camera,
   Cat,
@@ -7,15 +7,14 @@ import {
   Laugh,
   Music,
   Palette,
-  Plus,
   Sparkles,
   Swords,
   Utensils,
 } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
+import { useSwipeGesture } from '../hooks/useSwipeGesture';
 import { markChapterPathVisited } from '../data/chaptersCatalog';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
-import type { MediaCategory, RelatedChapter } from '../types/archive';
 import { CarnationSvg, RanunculusSvg } from '../components/chapters/ChapterArtwork';
 import { BloomingPeonySvg } from '../components/opening/FloralSvgArtwork';
 import {
@@ -25,6 +24,7 @@ import {
   MediaLightboxModal,
   type LightboxSlide,
 } from '../components/media/EditorialMedia';
+import { MemoryKeepsakeBar } from '../components/keepsake/MemoryKeepsakeBar';
 import { ChapterFooterPager } from '../components/navigation/ChapterFooterPager';
 
 type StudioColour = { name: string; hex: string; note: string };
@@ -78,16 +78,9 @@ const LITTLE_FAVOURITES = [
   },
 ];
 
-export function Page05LittleThings({
-  onOpenMediaUpload,
-}: {
-  onOpenMediaUpload?: (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => void;
-}) {
-  const { mediaItems, isAdmin } = useUniverse();
+export function Page05LittleThings() {
+  const { mediaItems } = useUniverse();
+  const reducedMotion = Boolean(useReducedMotion());
 
   const [cameraMode, setCameraMode] = useState<'pout' | 'angry'>('pout');
   const [kunafaOpen, setKunafaOpen] = useState(true);
@@ -96,6 +89,15 @@ export function Page05LittleThings({
   const [selectedFavouriteId, setSelectedFavouriteId] = useState<string>('norway');
   const [lightboxSlides, setLightboxSlides] = useState<LightboxSlide[]>([]);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  const twoSidesSwipe = useSwipeGesture({
+    enabled: true,
+    canGoNext: cricketMode === 'off-field',
+    canGoPrev: cricketMode === 'on-pitch',
+    onNext: () => setCricketMode('on-pitch'),
+    onPrev: () => setCricketMode('off-field'),
+    maxOffset: 100,
+  });
 
   useEffect(() => {
     markChapterPathVisited('/chapters/the-little-things-that-give-you-away');
@@ -148,7 +150,7 @@ export function Page05LittleThings({
 
   return (
     <main
-      className="min-h-screen relative overflow-hidden transition-colors duration-700"
+      className="min-h-screen relative overflow-x-clip transition-colors duration-700"
       style={{
         background:
           'linear-gradient(165deg, #19142B 0%, #201631 48%, #13182A 100%)',
@@ -195,9 +197,12 @@ export function Page05LittleThings({
         </header>
 
         {/* VIGNETTE 01 & 02: Camera Pout + Kunafa Incident */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+        <section
+          id="remember-about-you"
+          className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch"
+        >
           <article className="lg:col-span-6 rounded-3xl border border-[#F2B8C6]/28 bg-[#1E142C]/90 p-6 sm:p-7 flex flex-col justify-between space-y-5 shadow-xl">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#F2B8C6]">
                 <Camera className="w-4 h-4" />
                 <span>01 · Camera Poses & Faces</span>
@@ -205,7 +210,7 @@ export function Page05LittleThings({
               <button
                 type="button"
                 onClick={() => setCameraMode((m) => (m === 'pout' ? 'angry' : 'pout'))}
-                className="px-3 py-1.5 rounded-lg bg-[#F2B8C6]/15 border border-[#F2B8C6]/35 text-[11px] uppercase tracking-[0.12em] text-[#F2B8C6] cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#F2B8C6]/15 border border-[#F2B8C6]/35 text-[11px] uppercase tracking-[0.12em] text-[#F2B8C6] cursor-pointer"
               >
                 {cameraMode === 'pout' ? 'Show: Annoyed Face' : 'Show: Camera Pout'}
               </button>
@@ -226,14 +231,6 @@ export function Page05LittleThings({
                   title="Camera Pose Photos"
                   description="No photos uploaded here yet."
                   aspectClass="aspect-[4/3]"
-                  isAdmin={isAdmin}
-                  onAdminUpload={() =>
-                    onOpenMediaUpload?.({
-                      chapter: 'chapter_05',
-                      category: 'sonakshi_candid',
-                      subSlot: 'camera',
-                    })
-                  }
                 />
               )}
               <div className="flex items-center justify-between px-1">
@@ -255,7 +252,7 @@ export function Page05LittleThings({
           </article>
 
           <article className="lg:col-span-6 rounded-3xl border border-[#E6C79C]/28 bg-[#221629]/90 p-6 sm:p-7 flex flex-col justify-between space-y-5 shadow-xl">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs tracking-[0.16em] uppercase text-[#E6C79C]">
                 <Laugh className="w-4 h-4" />
                 <span>02 · The Kunafa Situation</span>
@@ -263,7 +260,7 @@ export function Page05LittleThings({
               <button
                 type="button"
                 onClick={() => setKunafaOpen((o) => !o)}
-                className="px-3 py-1.5 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/35 text-[11px] uppercase tracking-[0.12em] text-[#E6C79C] cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/35 text-[11px] uppercase tracking-[0.12em] text-[#E6C79C] cursor-pointer"
               >
                 {kunafaOpen ? 'Hide Note' : 'Show Note'}
               </button>
@@ -306,14 +303,6 @@ export function Page05LittleThings({
                 title="Kunafa Outing Photo"
                 description="No photo uploaded here yet."
                 aspectClass="aspect-[16/9]"
-                isAdmin={isAdmin}
-                onAdminUpload={() =>
-                  onOpenMediaUpload?.({
-                    chapter: 'chapter_05',
-                    category: 'sonakshi_candid',
-                    subSlot: 'kunafa',
-                  })
-                }
               />
             )}
           </article>
@@ -337,22 +326,6 @@ export function Page05LittleThings({
                 I know how much you enjoy talking about Ash. Your whole mood changes the moment
                 your cat comes up.
               </p>
-              {isAdmin && onOpenMediaUpload && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenMediaUpload({
-                      chapter: 'chapter_05',
-                      category: 'ash_photos',
-                      subSlot: 'ash',
-                    })
-                  }
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B8D8EE]/15 border border-[#B8D8EE]/45 text-xs text-[#B8D8EE] hover:bg-[#B8D8EE]/25 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Ash Photo</span>
-                </button>
-              )}
             </div>
 
             <div className="lg:col-span-7">
@@ -384,14 +357,6 @@ export function Page05LittleThings({
                   title="Photos of Ash"
                   description="No photos of Ash added yet."
                   aspectClass="aspect-[16/10]"
-                  isAdmin={isAdmin}
-                  onAdminUpload={() =>
-                    onOpenMediaUpload?.({
-                      chapter: 'chapter_05',
-                      category: 'ash_photos',
-                      subSlot: 'ash',
-                    })
-                  }
                 />
               )}
             </div>
@@ -434,23 +399,38 @@ export function Page05LittleThings({
                 </button>
               </div>
 
-              <motion.div
-                key={cricketMode}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="rounded-2xl border border-white/12 bg-black/25 p-5 space-y-2.5"
+              <div
+                className="overflow-hidden touch-pan-y select-none"
+                {...twoSidesSwipe.handlers}
               >
-                <h3 className="font-display text-3xl text-[#F7F1EB]">
-                  {cricketMode === 'off-field'
-                    ? 'Chaotic, Funny & Quiet When Hurt'
-                    : 'Completely Serious & Competitive'}
-                </h3>
-                <p className="text-sm sm:text-base text-[#C8D9CE] leading-relaxed">
-                  {cricketMode === 'off-field'
-                    ? "Most of the time you're loud, playful, kind, and impossible to predict — except when something genuinely hurts you, and you go completely quiet."
-                    : 'As soon as cricket comes up, that playful mode turns off and your serious, competitive focus takes over.'}
-                </p>
-              </motion.div>
+                <div
+                  style={{
+                    transform: `translate3d(${twoSidesSwipe.dragOffset}px, 0, 0)`,
+                    transition: twoSidesSwipe.isSwiping
+                      ? 'none'
+                      : 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                >
+                  <motion.div
+                    key={cricketMode}
+                    initial={reducedMotion ? false : { opacity: 0, x: cricketMode === 'on-pitch' ? 18 : -18 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: reducedMotion ? 0 : 0.24 }}
+                    className="rounded-2xl border border-white/12 bg-black/25 p-5 space-y-2.5"
+                  >
+                    <h3 className="font-display text-3xl text-[#F7F1EB]">
+                      {cricketMode === 'off-field'
+                        ? 'Chaotic, Funny & Quiet When Hurt'
+                        : 'Completely Serious & Competitive'}
+                    </h3>
+                    <p className="text-sm sm:text-base text-[#C8D9CE] leading-relaxed">
+                      {cricketMode === 'off-field'
+                        ? "Most of the time you're loud, playful, kind, and impossible to predict — except when something genuinely hurts you, and you go completely quiet."
+                        : 'As soon as cricket comes up, that playful mode turns off and your serious, competitive focus takes over.'}
+                    </p>
+                  </motion.div>
+                </div>
+              </div>
             </div>
             <p className="text-xs tracking-[0.15em] uppercase text-[#E6C79C]/85">
               Both sides are just you
@@ -521,8 +501,9 @@ export function Page05LittleThings({
 
         {/* VIGNETTE 06: Random Favourites */}
         <section
+          id="favourites"
           aria-labelledby="favourites-heading"
-          className="rounded-3xl border border-[#CBB6E8]/25 bg-[#171128]/90 p-6 sm:p-9 space-y-6 shadow-xl"
+          className="scroll-mt-24 rounded-3xl border border-[#CBB6E8]/25 bg-[#171128]/90 p-6 sm:p-9 space-y-6 shadow-xl"
         >
           <div className="space-y-2">
             <p className="text-xs tracking-[0.2em] uppercase text-[#CBB6E8]">
@@ -583,22 +564,6 @@ export function Page05LittleThings({
                 Candid Shots
               </h2>
             </div>
-            {isAdmin && onOpenMediaUpload && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenMediaUpload({
-                    chapter: 'chapter_05',
-                    category: 'sonakshi_candid',
-                    subSlot: 'camera',
-                  })
-                }
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#CBB6E8]/15 border border-[#CBB6E8]/40 text-xs text-[#CBB6E8] hover:bg-[#CBB6E8]/25 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Candid Photo</span>
-              </button>
-            )}
           </div>
 
           {candidPhotos.length > 0 ? (
@@ -621,16 +586,18 @@ export function Page05LittleThings({
               title="Candid Photos"
               description="No candid photos added here yet."
               aspectClass="aspect-[16/9]"
-              isAdmin={isAdmin}
-              onAdminUpload={() =>
-                onOpenMediaUpload?.({
-                  chapter: 'chapter_05',
-                  category: 'sonakshi_candid',
-                  subSlot: 'camera',
-                })
-              }
             />
           )}
+        </section>
+
+        <section
+          aria-label="Save this chapter"
+          className="rounded-2xl border border-[#CBB6E8]/22 bg-black/24 px-5 py-4"
+        >
+          <MemoryKeepsakeBar
+            memoryId="chapter_05"
+            label="Chapter V: Things I Remember About You"
+          />
         </section>
       </div>
 

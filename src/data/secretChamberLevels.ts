@@ -1,7 +1,4 @@
-import type {
-  ChamberLevelDefinition,
-  ZaraDialogueCategory,
-} from '../types/secretChamber';
+import type { ChamberLevelDefinition } from '../types/secretChamber';
 
 export const CHAMBER_LANDING_ARTWORK = '/api/media/chamber/landingDoors';
 
@@ -96,60 +93,3 @@ export const LEVEL_ONE_INTRO_CONTENT = {
   ctaLabel: 'BEGIN INVESTIGATION',
 };
 
-export const ZARA_DIALOGUE_POOL: Record<ZaraDialogueCategory, string[]> = {
-  landing: [
-    'Well, look who finally found the entrance.',
-    'Careful with the brass handle. It remembers fingerprints.',
-    'You took your time getting here, Sonakshi.',
-  ],
-  hub: [
-    'Five doors. Five secrets. Think you can handle that?',
-    'Only one door yields tonight. Choose carefully.',
-    'I keep track of every key in this hall. Mostly because nobody else can.',
-  ],
-  locked: [
-    "Not so fast. You haven't earned this one yet.",
-    'Locked tight. Even my claws cannot pry this latch open yet.',
-    'Patience, detective. Finish the earlier clue first.',
-  ],
-  unlocking: [
-    'Hear that brass click? Now things get interesting.',
-    'One seal broken. Do not get overconfident just yet.',
-  ],
-  beforeGameplay: [
-    "All right, detective. Let's see what you've got.",
-    'Irfan left this study undisturbed for tonight. Every object in here keeps a secret.',
-    'Do try to pay attention, Sonakshi. I dislike repeating clues.',
-  ],
-  incorrect: [
-    "Really? That's your answer?",
-    'Irfan expected sharper instincts than that.',
-    'I would blink slowly at you, if I were not already doing it.',
-    'That lock did not even flinch. Try reading the evidence again.',
-  ],
-  correct: [
-    'Oh! Perhaps I underestimated you.',
-    'Acceptable work, Sonakshi. Do not expect me to clap with paws.',
-    'Clean deduction. Even Irfan would raise an eyebrow at that.',
-  ],
-  roaming: [
-    'These floorboards creak less than your footsteps.',
-    'I heard something rattle behind the wainscot. Probably nothing.',
-    'Yes, I am watching you read.',
-    'Irfan always leaves the best parchment near the rain-streaked glass.',
-  ],
-  sleeping: [
-    'Wake me only if you find a clue worth my amber eyes.',
-    'Resting my eyes. Definitely not napping on duty.',
-  ],
-  pet: [
-    'Behind the left ear. Briefly. Then back to work.',
-    'Purring is involuntary. Do not read into it.',
-    'Very well, you may admire the fur for two seconds.',
-  ],
-  witnesses: [
-    'Snigdha, Eva, Oggy, Sheersh... four names, four wax seals, and zero patience from me.',
-    'Sheersh always leaves a heavy footprint, though Snigdha never stays where you first look.',
-    'Eva and Oggy are practically inseparable on paper, just as on that mahogany desk.',
-  ],
-};

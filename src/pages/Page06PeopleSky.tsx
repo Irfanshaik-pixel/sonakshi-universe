@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Feather, Plus } from 'lucide-react';
+import { ArrowRight, Feather } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
 import { getContributorPath, markChapterPathVisited } from '../data/chaptersCatalog';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
-import type { ContributorEntry, MediaCategory, RelatedChapter } from '../types/archive';
+import type { ContributorEntry } from '../types/archive';
 import { GlowingStarSvg } from '../components/storybook/StorybookArtwork';
 import {
   EditorialPhoto,
@@ -13,6 +13,7 @@ import {
   MediaLightboxModal,
   type LightboxSlide,
 } from '../components/media/EditorialMedia';
+import { MemoryKeepsakeBar } from '../components/keepsake/MemoryKeepsakeBar';
 import { ChapterFooterPager } from '../components/navigation/ChapterFooterPager';
 
 const STAR_COORDS = [
@@ -20,10 +21,10 @@ const STAR_COORDS = [
   { x: 24, y: 31, size: 22, color: '#B8D8EE' }, // Snigdha
   { x: 75, y: 27, size: 24, color: '#F2B8C6' }, // Eva
   { x: 14, y: 54, size: 21, color: '#7DD3A8' }, // Shahul
-  { x: 38, y: 46, size: 22, color: '#CBB6E8' }, // Oggy
-  { x: 64, y: 45, size: 22, color: '#E6C79C' }, // Disha
-  { x: 86, y: 48, size: 21, color: '#B8D8EE' }, // Pranav
-  { x: 20, y: 76, size: 21, color: '#F2B8C6' }, // Yusra
+  { x: 38, y: 46, size: 22, color: '#F2B8C6' }, // Yusra
+  { x: 64, y: 45, size: 22, color: '#CBB6E8' }, // Oggy
+  { x: 86, y: 48, size: 21, color: '#E6C79C' }, // Disha
+  { x: 20, y: 76, size: 21, color: '#B8D8EE' }, // Pranav
   { x: 43, y: 70, size: 21, color: '#7DD3A8' }, // Robin
   { x: 63, y: 74, size: 21, color: '#CBB6E8' }, // Deekshith
   { x: 82, y: 75, size: 22, color: '#E6C79C' }, // Sowjanya
@@ -56,16 +57,10 @@ function isContributorSubmitted(person: ContributorEntry): boolean {
 
 export function Page06PeopleSky({
   onOpenWishModal,
-  onOpenMediaUpload,
 }: {
   onOpenWishModal: () => void;
-  onOpenMediaUpload?: (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => void;
 }) {
-  const { contributors, wishes, mediaItems, isAdmin } = useUniverse();
+  const { contributors, wishes, mediaItems } = useUniverse();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -108,7 +103,7 @@ export function Page06PeopleSky({
 
   return (
     <main
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-x-clip"
       style={{
         background:
           'linear-gradient(175deg, #0D2640 0%, #09172B 52%, #060E1B 100%)',
@@ -324,39 +319,6 @@ export function Page06PeopleSky({
                 Photos With Your Friends
               </h2>
             </div>
-
-            {isAdmin && onOpenMediaUpload && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenMediaUpload({
-                      chapter: 'chapter_06',
-                      category: 'friends_photos',
-                      subSlot: 'sky_gallery',
-                    })
-                  }
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#B8D8EE]/15 border border-[#B8D8EE]/40 text-xs text-[#B8D8EE] hover:bg-[#B8D8EE]/25 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Friends Photo</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenMediaUpload({
-                      chapter: 'chapter_06',
-                      category: 'friends_videos',
-                      subSlot: 'sky_videos',
-                    })
-                  }
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/40 text-xs text-[#E6C79C] hover:bg-[#E6C79C]/25 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Video Wish</span>
-                </button>
-              </div>
-            )}
           </div>
 
           {friendsPhotos.length > 0 ? (
@@ -379,14 +341,6 @@ export function Page06PeopleSky({
               title="Group Photos"
               description="No group photos uploaded yet."
               aspectClass="aspect-[16/9]"
-              isAdmin={isAdmin}
-              onAdminUpload={() =>
-                onOpenMediaUpload?.({
-                  chapter: 'chapter_06',
-                  category: 'friends_photos',
-                  subSlot: 'sky_gallery',
-                })
-              }
             />
           )}
 
@@ -413,11 +367,21 @@ export function Page06PeopleSky({
           <button
             type="button"
             onClick={onOpenWishModal}
-            className="text-xs font-medium tracking-[0.14em] uppercase text-[#E6C79C] hover:text-[#F2B8C6] underline underline-offset-4 cursor-pointer"
+            className="min-h-[44px] inline-flex items-center text-xs font-medium tracking-[0.14em] uppercase text-[#E6C79C] hover:text-[#F2B8C6] underline underline-offset-4 cursor-pointer"
           >
             Leave a Message
           </button>
         </div>
+
+        <section
+          aria-label="Save this chapter"
+          className="rounded-2xl border border-[#B8D8EE]/22 bg-black/24 px-5 py-4"
+        >
+          <MemoryKeepsakeBar
+            memoryId="chapter_06"
+            label="Chapter VI: Messages From Your People"
+          />
+        </section>
       </div>
 
       <ChapterFooterPager

@@ -1,0 +1,986 @@
+# PROJECT: ZARA & ASH — LIVING INTERACTIVE PET COMPANIONS
+## ADVANCED WEBSITE-WIDE 2D PET ANIMATION AND BEHAVIOURAL SYSTEM
+
+You are developing an advanced interactive pet-companion system for my existing website:
+
+**A UNIVERSE CALLED SONAKSHI**
+
+The website includes the interactive memory book, Where It All Began, with eight chapters, photographs, videos, animated memories and interactive pages.
+
+I want two animated cats, Zara and Ash, to live throughout the entire website.
+
+This is NOT a basic animated sticker, GIF, floating image or decorative chatbot.
+
+Build a persistent, intelligent-feeling, fully animated 2D companion system with individual personalities, realistic feline behaviour, contextual reactions, touch interactions, relationship behaviours, contextual dialogue and independent movement.
+
+The cats should feel like living characters that explore the website together and separately.
+
+Implement the actual system in the existing codebase. Do not simply produce a design proposal or static mockup.
+
+---
+
+# 1. FIRST INSPECT THE ENTIRE PROJECT
+
+Before writing code, inspect:
+
+- Existing framework and application architecture.
+- Current routing and navigation.
+- Homepage.
+- How It Started section.
+- Special Memories section.
+- Things We Hold Dear section.
+- Interactive book and page-turn system.
+- All eight chapters.
+- Existing animations and animation libraries.
+- Global soundtrack and audio system.
+- Existing mobile layouts.
+- Current CSS architecture and component structure.
+
+Identify the global application root so the cats can remain available throughout navigation and chapter page transitions.
+
+Do not rebuild the website.
+
+Do not replace existing animations or components unnecessarily.
+
+The pet system must integrate with the existing project rather than become a separate experience.
+
+# 2. CHARACTER IDENTITY — ABSOLUTE CONSISTENCY
+
+I am providing two illustrated character sheets.
+
+These are the authoritative visual references.
+
+## ZARA — FEMALE GINGER CAT
+
+Use the uploaded Zara character sheet.
+
+Identity:
+- Female cat.
+- Ginger/orange long-haired coat.
+- Fluffy chest and body.
+- Greenish-yellow eyes.
+- Pink nose.
+- Light muzzle.
+- Tufted ears.
+- Long, bushy plume tail.
+
+Personality:
+- Playful.
+- Curious.
+- Affectionate.
+- Energetic.
+- Sometimes naughty.
+- Occasionally mischievous.
+- Independent and confident.
+- Likes exploring.
+
+Zara should have a lively, expressive personality.
+
+She frequently initiates exploration and play.
+
+She occasionally runs away from Ash when he tries to get her attention, but sometimes returns and settles beside him.
+
+## ASH — MALE GREY CAT
+
+Use the uploaded Ash character sheet.
+
+Identity:
+- Male cat.
+- Thick grey long-haired Persian coat.
+- Amber/copper eyes.
+- Broad, fluffy face.
+- Small dark nose.
+- Extremely fluffy chest.
+- Thick tail.
+
+Personality:
+- Calm.
+- Majestic.
+- Affectionate.
+- Slightly grumpy.
+- Protective.
+- Occasionally playful.
+- Gentle and observant.
+
+Ash should behave more slowly than Zara.
+
+He likes sitting beside Zara, observing her, following her movements and showing affection.
+
+## IMPORTANT IDENTITY RULE
+
+Never swap their identities.
+
+Zara must always remain ginger and female.
+
+Ash must always remain grey and male.
+
+Preserve their exact coat patterns, facial proportions, eyes, ears, muzzle, whiskers, paws and body proportions across every animation.
+
+Do not use one character's animation artwork for the other.
+
+Do not redesign them into generic cats.
+
+---
+
+# 3. CREATE A REAL ANIMATION ASSET SYSTEM
+
+The uploaded character sheets are references, not ready-to-use animation sprites.
+
+Do not simply display the entire character sheet as an animated image.
+
+Build an animation-ready asset pipeline.
+
+For EACH cat, prepare separate transparent animation assets for:
+
+1. Front-facing idle.
+2. Side-facing idle.
+3. Walking left.
+4. Walking right.
+5. Walking towards the viewer.
+6. Walking away from the viewer.
+7. Running.
+8. Sitting.
+9. Sleeping.
+10. Stretching.
+11. Grooming.
+12. Looking around.
+13. Looking up.
+14. Looking down.
+15. Tail movement.
+16. Ear movement.
+17. Blinking.
+18. Curious reaction.
+19. Playful reaction.
+20. Affectionate reaction.
+21. Startled reaction.
+22. Pawing and touching.
+23. Purring.
+24. Interacting with the other cat.
+
+Use transparent PNG/WebP sprite sequences, properly separated layered 2D rigs, or the project's existing advanced animation technology.
+
+Preferred implementation:
+- Use the existing Rive, Lottie or animation system if one is already installed and appropriate.
+- Otherwise use a lightweight 2D sprite animation engine or layered SVG/Canvas-based character rig.
+- Use actual frame sequences for walking, running, jumping, grooming and interactions.
+- Use procedural secondary animation for tail sway, ear movement, breathing and subtle head movements.
+
+Do not simulate every action using only scaling, rotation and translation of a single flat photograph.
+
+The cats must have articulated, believable movement.
+
+If image-generation tools are available in the development workflow, create missing transparent keyframes using the uploaded character sheets as strict references.
+
+Do not pretend assets exist if they have not been created.
+
+Create an organised asset directory for both cats.
+
+Example structure:
+
+assets/pets/zara/
+assets/pets/ash/
+
+Organise idle, walk, run, sleep, expressions, actions and interactions separately.
+
+# 4. REALISTIC FELINE ANIMATION ENGINE
+
+The animation system should include:
+
+### BODY ANIMATION
+
+- Natural feline walking gait.
+- Alternating front and rear paw movement.
+- Subtle shoulder and hip movement.
+- Natural body weight shifts.
+- Tail balance during walking.
+- Different speeds when walking and running.
+- Natural stopping and starting.
+- Sitting with weight settling naturally.
+- Curled sleeping position.
+- Gentle breathing while resting.
+- Full-body stretching.
+- Grooming motions.
+
+### HEAD AND FACE ANIMATION
+
+- Independent blinking.
+- Slow blinking.
+- Slight head tilts.
+- Ear rotation.
+- Looking towards objects.
+- Following the cursor occasionally.
+- Natural whisker movement.
+- Mouth movement during meows.
+- Subtle facial changes.
+
+### TAIL ANIMATION
+
+Tail motion must communicate behaviour.
+
+Examples:
+- Relaxed: tail rests naturally.
+- Curious: tail slightly raised.
+- Happy: gentle upright tail.
+- Playful: tail swishes.
+- Annoyed: stronger tail flick.
+- Sleeping: almost motionless.
+- Affectionate: relaxed tail movement.
+
+### SECONDARY MOTION
+
+Add:
+- Fur movement.
+- Ear response.
+- Paw settling.
+- Small head movements.
+- Natural anticipation before movement.
+- Smooth transitions between actions.
+- Believable inertia and easing.
+
+Avoid robotic motion and sudden pose changes.
+
+# 5. ADVANCED BEHAVIOUR STATE MACHINE
+
+Each cat must have an independent behavioural state machine.
+
+Possible states:
+
+IDLE
+WALKING
+RUNNING
+SITTING
+SLEEPING
+GROOMING
+STRETCHING
+OBSERVING
+PLAYING
+EXPLORING
+INTERACTING
+FOLLOWING
+AFFECTIONATE
+STARTLED
+RESTING
+LEAVING
+RETURNING
+
+The system should select behaviours based on:
+
+- Current website section.
+- Current book chapter.
+- Time spent on the current page.
+- Reader interactions.
+- Scroll and navigation activity.
+- Whether the other cat is present.
+- Their relationship state.
+- Their individual activity schedules.
+
+Transitions must be smooth.
+
+Do not repeatedly trigger the same action.
+
+Add behavioural cooldowns and randomised idle intervals.
+
+The cats should not be continuously moving. Real cats have long periods of resting and observation.
+
+# 6. THEIR RELATIONSHIP — ASH IS IN LOVE WITH ZARA
+
+This is an essential part of their personalities.
+
+Ash is very affectionate towards Zara.
+
+Create a relationship behaviour system with the following interactions:
+
+### AFFECTIONATE BEHAVIOURS
+
+- Ash notices Zara and looks towards her.
+- Ash approaches Zara slowly.
+- Ash sits near her.
+- Ash gives her a slow blink.
+- Ash gently nudges her with his head.
+- Ash grooms Zara's head or ears.
+- Ash rests beside her.
+- Ash follows her when she explores.
+- Ash tries to initiate play.
+- Ash curls up near her when both are tired.
+
+### ZARA'S RESPONSES
+
+Zara may:
+- Return the slow blink.
+- Rub against Ash.
+- Sit beside him.
+- Groom him briefly.
+- Chase him playfully.
+- Ignore him and continue exploring.
+- Walk away.
+- Return after a short interval.
+- Initiate play herself.
+
+The relationship must not be one-sided animation.
+
+Both characters must make independent decisions.
+
+Sometimes Ash is affectionate and Zara is uninterested. Sometimes Zara initiates affection and Ash responds.
+
+### TWO-CAT INTERACTIONS
+
+Create coordinated animation sequences:
+
+1. Nose-to-nose greeting.
+2. Slow-blink exchange.
+3. Gentle head rubbing.
+4. Sitting side by side.
+5. Grooming each other.
+6. One cat following the other.
+7. Playful chasing.
+8. Playing with a small toy.
+9. One cat sleeping while the other observes.
+10. Both sleeping together.
+11. One cat playfully startling the other.
+12. Both looking towards the reader.
+
+Do not make them behave like humans.
+
+No human hugs, hand-holding, dancing or unnatural romantic gestures.
+
+Their affection must be expressed through realistic feline behaviour.
+
+# 7. CAT PRESENCE AND INDEPENDENT ACTIVITIES
+
+I do not want both cats permanently visible at the same time.
+
+Create a dynamic presence scheduler.
+
+Possible scenarios:
+
+- Zara appears alone because Ash is sleeping somewhere.
+- Ash appears alone because Zara has gone exploring.
+- Ash enters after Zara.
+- Zara leaves while Ash remains.
+- Both appear together.
+- Both disappear temporarily.
+- One cat returns and searches for the other.
+- Both independently explore different parts of the page before meeting again.
+
+Use believable arrival and departure animations.
+
+For example:
+
+Zara leaves through the left edge. After some time, Ash appears from the same general area and looks around.
+
+Alternatively, Ash is already sleeping while Zara explores the page.
+
+The characters must never randomly duplicate or appear as multiple copies.
+
+Maintain one unique instance of each cat throughout the website.
+
+# 8. WEBSITE-WIDE MOVEMENT
+
+This is one of the most important requirements.
+
+The cats must be able to explore the entire website, not remain locked inside a small pet widget.
+
+Implement a persistent, global pet layer attached to the application root.
+
+The pet layer should remain mounted when:
+- Navigating between sections.
+- Scrolling.
+- Opening the interactive book.
+- Turning book pages.
+- Switching chapters.
+- Opening photographs.
+- Starting and stopping videos.
+- Returning to the homepage.
+
+The cats should appear naturally in different areas.
+
+Possible positions:
+- Near the website's lower corners.
+- Beside navigation sections.
+- Along page edges.
+- On empty parchment margins.
+- Beside photographs.
+- Near chapter headings.
+- At the bottom of the page.
+- Near the book binding, when space permits.
+
+### MOVEMENT RULES
+
+The cats can move between visible regions.
+
+They should:
+- Walk across the viewport.
+- Stop to observe.
+- Sit down.
+- Change direction.
+- Explore empty spaces.
+- Occasionally climb onto decorative page margins.
+- Find a quiet spot and sleep.
+- Meet each other after moving independently.
+
+Their movement must respect website layout boundaries.
+
+They must not cover:
+- Main text.
+- Photographs.
+- Video playback controls.
+- Buttons.
+- Navigation links.
+- Important interactive components.
+
+Use collision-avoidance and exclusion regions.
+
+During page turns, preserve continuity and prevent the cats from being duplicated or stretched.
+
+When a major section changes, allow the cats to reposition naturally rather than abruptly teleporting.
+
+# 9. TOUCH AND POINTER INTERACTIONS
+
+The cats must respond to actual user interaction.
+
+Implement the following:
+
+### SINGLE TAP / CLICK
+
+On Zara:
+- She looks towards the pointer.
+- Blinks.
+- Raises her ears.
+- Gives a playful response.
+- Displays a short dialogue bubble.
+
+On Ash:
+- He turns towards the pointer.
+- Looks at the reader.
+- Slowly blinks.
+- May move his tail.
+- Displays a short response.
+
+### PETTING
+
+Detect gentle pointer or finger movements over the cat's body.
+
+When the reader pets Zara:
+- Zara closes her eyes.
+- Purrs.
+- Raises her tail.
+- Rubs her head.
+- Shows affectionate behaviour.
+
+When the reader pets Ash:
+- Ash slowly closes his eyes.
+- Purrs.
+- Slightly leans into the touch.
+- Relaxes his posture.
+- Shows a calm affectionate reaction.
+
+### LONG PRESS
+
+A longer press may trigger:
+- A playful paw interaction.
+- A curious head tilt.
+- A comfortable sitting posture.
+- A short special dialogue.
+
+### DRAG INTERACTION
+
+Allow the user to gently drag a cat to another available location, if enabled.
+
+When released:
+- The cat settles naturally.
+- May look around.
+- May walk away after some time.
+
+Dragging must not accidentally trigger page turns or other website gestures.
+
+### DOUBLE TAP
+
+Double-tapping may trigger a special interaction such as a playful reaction, a chirp or a short affectionate animation.
+
+Ensure that all interactions work on desktop and mobile.
+
+Use proper pointer handling, touch support and accessibility labels.
+
+# 10. CONTEXT-AWARE DIALOGUE SYSTEM
+
+The cats should have their own short dialogue system.
+
+Dialogue should be presented through elegant, small speech bubbles.
+
+Use their individual personalities.
+
+They do not need to speak constantly.
+
+Avoid excessive popups.
+
+A dialogue bubble should:
+- Appear near the relevant cat.
+- Have a smooth fade/scale entrance.
+- Stay briefly.
+- Disappear gently.
+- Never cover important content.
+- Avoid repeating the same line too frequently.
+
+### ZARA'S DIALOGUE EXAMPLES
+
+- "What are we looking at?"
+- "Come play with me!"
+- "Did you see that?"
+- "I'm not sleepy!"
+- "Just exploring..."
+- "Where did Ash go?"
+- "Pet me, please."
+- "I found something!"
+- "Wait for me!"
+- "He is following me again!"
+
+### ASH'S DIALOGUE EXAMPLES
+
+- "I'm just watching."
+- "Zara, wait for me."
+- "I was comfortable there."
+- "She has gone exploring again."
+- "I think I'll sit here."
+- "Is Zara nearby?"
+- "A little attention, please."
+- "I'm keeping watch."
+- "She's quite troublesome."
+- "I was looking for her."
+
+### TWO-CAT DIALOGUE EXAMPLES
+
+Zara: "Ash, come on!"
+
+Ash: "I'm coming."
+
+Zara: "You are too slow!"
+
+Ash: "I was resting."
+
+Zara: "Look what I found!"
+
+Ash: "Is it safe?"
+
+Zara: "Of course!"
+
+Ash: "I don't trust you."
+
+Keep the conversations short, charming and character-specific.
+
+Do not turn them into constant talking cartoon characters.
+
+The dialogue is a playful personality layer, not an assertion that the real cats are literally communicating in English.
+
+# 11. CONTEXTUAL BEHAVIOUR THROUGHOUT THE WEBSITE
+
+The cats must understand which part of the website the reader is visiting.
+
+Connect pet behaviour to existing routes, sections, chapters and user interactions.
+
+## HOMEPAGE
+
+- Zara may appear first and explore the page.
+- Ash may be sleeping in a quiet corner.
+- Sometimes both appear together.
+- They occasionally greet the reader.
+- They may wander towards the page's visual elements.
+- One may disappear and the other may look for them.
+
+Do not cover the main homepage content.
+
+## HOW IT STARTED — MAIN BOOK SECTION
+
+The cats should behave more gently around the book.
+
+They can:
+- Sit near the bottom margin.
+- Walk slowly across empty parchment areas.
+- Look at chapter photographs.
+- Watch the page turn.
+- Occasionally settle near the book binding.
+- Look curious when a video starts.
+
+Do not cover the narrative text.
+
+## CHAPTER I — THE DAY OF RAISED HANDS
+
+The cats should quietly observe.
+
+Zara may sit near the edge and look towards the film.
+
+Ash may sit beside her.
+
+Occasionally they exchange a glance or a slow blink.
+
+Keep their behaviour quiet during video playback.
+
+## CHAPTER II — THE FIRST HELLO
+
+Use natural curiosity.
+
+Zara may look towards the corridor photograph or video.
+
+Ash may approach and sit beside her.
+
+They can have a small greeting or affectionate interaction.
+
+Do not distract from the actual video.
+
+## CHAPTER III — THE GAME THAT CHANGED THINGS
+
+Increase their playful behaviour.
+
+Zara can investigate the page.
+
+Ash may try to play with her.
+
+They may chase each other briefly along unused page margins.
+
+Do not cover photographs or story elements.
+
+## CHAPTER IV — THE BUNNY GIFT
+
+Make this chapter special.
+
+Zara notices the bunny illustration.
+
+She may approach it, sniff it, look at it and gently paw near it.
+
+Ash may watch Zara's curiosity.
+
+They can sit near the bunny illustration together.
+
+Never destroy, obscure or visually replace the original bunny artwork.
+
+## CHAPTER V — THE IKEA VISIT
+
+The cats can explore the furniture and photographic details.
+
+They may sit on an empty furniture illustration or look curiously at the photographs.
+
+Do not invent actual events from the memory.
+
+## CHAPTER VI — THE NIGHT WE TOOK THE LONG WAY
+
+Connect their behaviour to the animated REVA-to-Sarjapur route.
+
+When the route animation starts:
+- Zara may look towards the travelling motorcycle.
+- Ash may watch the route marker.
+- One cat may approach the route illustration without blocking it.
+- Both may sit together as the motorcycle reaches Sarjapur.
+
+Keep this subtle.
+
+They must not interfere with the video or route animation.
+
+## CHAPTER VII — OUR FIRST DATE
+
+Use softer and more affectionate behaviour.
+
+Ash and Zara may sit next to each other.
+
+They may groom one another, exchange slow blinks or curl up together.
+
+Avoid distracting from the photographs or diary visuals.
+
+## CHAPTER VIII — OUR OUTINGS
+
+Let them explore the photo gallery.
+
+They may look at different photographs, sit near the page edges, or play together.
+
+Never obscure a photograph.
+
+## SPECIAL MEMORIES
+
+The cats can be curious around the memory cards.
+
+They can react when a memory opens or closes.
+
+## THINGS WE HOLD DEAR
+
+This should be their calmest environment.
+
+Let them rest, sleep together, groom and occasionally interact with the reader.
+
+# 12. OBSERVE USER INTERACTIONS — WITHOUT INVASIVE TRACKING
+
+Build a lightweight contextual reaction engine.
+
+The pets should respond to what the reader actually does within the website.
+
+Observe limited interface events such as:
+
+- Which section is currently open.
+- Which chapter is being read.
+- Whether the reader is scrolling.
+- Whether the reader has been idle.
+- Whether the reader has interacted with a photograph.
+- Whether the reader starts or pauses a video.
+- Whether the reader turns book pages.
+- Whether the reader taps or pets a cat.
+- Whether the reader returns to a previously visited chapter.
+
+Use these events to select natural cat behaviours.
+
+Examples:
+
+If the reader spends time reading:
+Ash may settle down and sleep while Zara explores.
+
+If the reader repeatedly interacts with Zara:
+Zara may become playful and approach the reader more readily during that session.
+
+If the reader opens a photograph:
+One cat may sit near the image and observe it.
+
+If the reader remains inactive:
+The cats may groom themselves, rest or interact with one another.
+
+If the reader changes sections:
+The cats may walk naturally towards a new area.
+
+### PRIVACY REQUIREMENTS
+
+Do not:
+- Use a webcam.
+- Use a microphone.
+- Record keystrokes.
+- Read private form contents.
+- Inspect private messages or wishes.
+- Infer the reader's emotional or psychological state.
+- Track activity outside this website.
+- Send pet behaviour telemetry to external analytics services.
+
+Use only ordinary website interaction events.
+
+Keep behaviour calculations in local browser memory or local storage.
+
+Make persistent preferences optional.
+
+Add controls for:
+- Enable/disable pets.
+- Sound on/off.
+- Reduced animation.
+- Show one or both cats where appropriate.
+
+Make the pet interactions feel attentive without making the reader feel monitored.
+
+# 13. DYNAMIC BEHAVIOUR SCHEDULER
+
+Build a central Pet Behaviour Manager.
+
+It should manage:
+
+- Zara's state.
+- Ash's state.
+- Their relationship state.
+- Their current positions.
+- Active section and chapter.
+- Animation priority.
+- Dialogue priority.
+- Interaction cooldowns.
+- Presence and absence.
+- Current animation sequences.
+
+Use weighted behaviour selection rather than completely random animations.
+
+Examples:
+- Higher probability of resting during long idle periods.
+- Higher probability of curiosity after opening a new page.
+- Higher probability of interaction when both cats are nearby.
+- Higher probability of affectionate behaviour when Ash and Zara are together.
+- Lower probability of interrupting an active video.
+
+Prevent multiple contradictory actions from running simultaneously.
+
+Use a queue for important interactions.
+
+Avoid repeating dialogue or animations too frequently.
+
+# 14. PERFORMANCE AND FLUIDITY
+
+The pets should feel fluid without slowing the website.
+
+Requirements:
+
+- Use GPU-friendly animation where possible.
+- Avoid unnecessary React re-renders.
+- Use requestAnimationFrame only where needed.
+- Pause expensive animation when the browser tab is hidden.
+- Reduce frame rate when cats are resting.
+- Use sprite atlases and lazy-loaded assets.
+- Avoid loading all animation frames simultaneously.
+- Use appropriate image resolutions.
+- Support mobile performance.
+- Avoid excessive memory usage.
+- Clean up event listeners and animation loops.
+
+The global pet layer must not break existing components.
+
+# 15. AUDIO AND SOUND DESIGN
+
+Support optional, subtle cat sounds:
+
+- Meow.
+- Purr.
+- Soft chirp.
+- Playful trill.
+- Small paw movement sounds.
+
+The system must be silent by default until the reader enables pet sounds.
+
+Do not play sounds automatically during video playback.
+
+Do not overlap cat sounds with the website soundtrack.
+
+Provide a mute option.
+
+Text bubbles must work even when sound is disabled.
+
+# 16. VISUAL PRESENTATION AND UI
+
+The cats must look like the supplied 2D illustrations.
+
+Keep the website's premium visual identity.
+
+Use:
+- Smooth character entrances and exits.
+- Natural movement paths.
+- Soft contact shadows.
+- Proper scale and perspective.
+- Clear expressions.
+- Carefully designed speech bubbles.
+- Subtle paw-print details where appropriate.
+
+The cats should be visually noticeable but never dominate the book.
+
+Make them feel as though they belong inside the memory-book world.
+
+The pets should not appear as ordinary browser chat widgets.
+
+# 17. ACCESSIBILITY AND USER CONTROL
+
+Implement:
+- Reduced-motion support.
+- Sound mute.
+- Pet visibility toggle.
+- Touch-friendly controls.
+- Keyboard-accessible controls.
+- Proper ARIA labels.
+- No obstruction of page navigation.
+
+Allow the reader to hide the pets without losing their saved preferences.
+
+If reduced motion is active, use minimal motion and static reactions.
+
+# 18. IMPLEMENTATION ARCHITECTURE
+
+Create reusable components appropriate to the existing framework.
+
+Suggested architecture:
+
+PetWorldProvider
+PetBehaviourManager
+PetPresenceScheduler
+PetRelationshipEngine
+PetContextManager
+PetDialogueManager
+PetAnimationController
+PetMovementController
+PetInteractionLayer
+PetAccessibilityControls
+PetAudioManager
+
+Suggested cat components:
+
+ZaraPet
+AshPet
+
+Suggested supporting assets:
+
+zara/
+  idle/
+  walking/
+  running/
+  sleeping/
+  expressions/
+  interactions/
+  sound/
+
+ash/
+  idle/
+  walking/
+  running/
+  sleeping/
+  expressions/
+  interactions/
+  sound/
+
+These names are architectural suggestions, not a requirement to create unnecessary complexity.
+
+Use the current project's conventions.
+
+Keep the pet logic modular, maintainable and reusable.
+
+# 19. TEST EVERY INTERACTION
+
+Verify:
+
+1. Zara retains her ginger identity.
+2. Ash retains his grey identity.
+3. Both have independent animation states.
+4. Both walk naturally.
+5. Both can sit, sleep, stretch and groom.
+6. Both can interact with each other.
+7. Ash exhibits affectionate behaviour towards Zara.
+8. Zara has independent reactions.
+9. Sometimes only one cat appears.
+10. Sometimes both cats appear.
+11. Cats can explore different website sections.
+12. Cats persist during page turns and navigation.
+13. Cats respond to touch.
+14. Speech bubbles appear contextually.
+15. No cat covers important content.
+16. Pet sounds respect the mute setting.
+17. Video playback remains uninterrupted.
+18. Mobile interactions work.
+19. Reduced-motion settings are respected.
+20. Website performance remains smooth.
+
+Test the entire website, not only the homepage.
+
+# 20. FINAL EXECUTION AND REPORTING
+
+Work in stages:
+
+Stage 1: Inspect the existing project and prepare animation assets.
+
+Stage 2: Implement individual character animation controllers.
+
+Stage 3: Implement the shared behaviour and relationship systems.
+
+Stage 4: Implement the global roaming layer.
+
+Stage 5: Integrate touch, dialogue and contextual reactions.
+
+Stage 6: Add chapter-specific behaviour.
+
+Stage 7: Integrate audio and accessibility.
+
+Stage 8: Test desktop, mobile, page turns, videos and navigation.
+
+Do not report a feature as complete unless it has actually been implemented and tested.
+
+If an animation asset cannot be generated or a requested behaviour cannot be completed, explain the exact limitation and identify what remains missing.
+
+FINAL CREATIVE REQUIREMENT:
+
+Zara and Ash must feel like two living 2D cats who share a relationship and a little world inside this website.
+
+They should explore independently, find each other, interact, rest, play, notice the reader and respond to touch.
+
+They must be emotionally expressive, naturally animated, context-aware and consistent with their character sheets.
+
+I want visitors to feel that the cats are part of the memories preserved in this website, not decorations placed on top of it.

@@ -1,14 +1,21 @@
-import { memo, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { ErrorBoundary } from './components/ErrorBoundary';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { UniverseProvider, useUniverse } from './context/UniverseContext';
-import { AtmosphericBackdrop } from './components/AtmosphericBackdrop';
+import { SoundtrackProvider, useSoundtrack } from './context/SoundtrackContext';
+import { PetWorldProvider } from './context/PetWorldContext';
+import { KeepsakeProvider } from './context/KeepsakeContext';
+import { ReadingFocusProvider, useReadingFocus } from './context/ReadingFocusContext';
+import { FloatingSoundtrackControl } from './components/audio/FloatingSoundtrackControl';
+import { PetWorldLayer } from './components/pets/PetWorldLayer';
 import { OpeningEntrance } from './components/opening/OpeningEntrance';
 import { SanctuaryGate } from './components/SanctuaryGate';
-import { ContributorPortal } from './components/ContributorPortal';
 import { UniverseTopBar } from './components/navigation/UniverseTopBar';
 import { ChaptersDirectoryPage } from './pages/ChaptersDirectoryPage';
+import { HowItStartedSectionPage } from './pages/HowItStartedSectionPage';
+import { SixHourConversationPage } from './pages/SixHourConversationPage';
+import { SpecialMemoriesSectionPage } from './pages/SpecialMemoriesSectionPage';
+import { ThingsWeHoldDearSectionPage } from './pages/ThingsWeHoldDearSectionPage';
 import { Page01NightClock } from './pages/Page01NightClock';
 import { Page02BunnyGift } from './pages/Page02BunnyGift';
 import { Page03FirstPages } from './pages/Page03FirstPages';
@@ -17,233 +24,239 @@ import { Page05LittleThings } from './pages/Page05LittleThings';
 import { Page06PeopleSky } from './pages/Page06PeopleSky';
 import { Page07DecemberSix } from './pages/Page07DecemberSix';
 import { PersonStoryPage } from './pages/PersonStoryPage';
-import { AudioController } from './components/AudioController';
 import { WishComposerModal } from './components/WishComposerModal';
-import { AdminStudioDrawer, type AdminMediaPreset } from './components/AdminStudioDrawer';
+import { SavedKeepsakesDrawer } from './components/keepsake/SavedKeepsakesDrawer';
+import { PrintableMemoryBook } from './components/keepsake/PrintableMemoryBook';
 import { ProgressManager } from './components/secret-chamber/ProgressManager';
 import { SecretChamberLanding } from './components/secret-chamber/SecretChamberLanding';
 import { ChamberHub } from './components/secret-chamber/ChamberHub';
 import { GameIntroduction } from './components/secret-chamber/GameIntroduction';
-import { DetectiveStudy } from './components/secret-chamber/DetectiveStudy';
-import { PuzzleSceneRouter } from './components/secret-chamber/puzzles/PuzzleSceneRouter';
 import { LevelEntryPoint } from './components/secret-chamber/LevelEntryPoint';
+import { DetectiveStudy } from './components/secret-chamber/DetectiveStudy';
 import { LevelCompletionTransition } from './components/secret-chamber/LevelCompletionTransition';
-import type { MediaCategory, RelatedChapter, WishMessageType } from './types/archive';
+import { PuzzleSceneRouter } from './components/secret-chamber/puzzles/PuzzleSceneRouter';
+import { ChamberCompanionProvider } from './components/secret-chamber/companions/ChamberCompanionContext';
+import { WingEntranceView } from './components/secret-chamber/atrium/WingEntranceView';
+import { SanctumChamberPreview } from './components/secret-chamber/atrium/SanctumChamberPreview';
+import { ChamberTrialView } from './components/secret-chamber/engine/ChamberTrialView';
+import type { WishMessageType } from './types/archive';
 
 function ScrollToTopOnRouteChange() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname]);
+    if (hash) {
+      const targetId = hash.slice(1);
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname, hash]);
   return null;
 }
 
-const SecretChamberRoutes = memo(function SecretChamberRoutes() {
+function PublicEntranceShell() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { enterLockScreen, exitLockScreen } = useSoundtrack();
+
+  useEffect(() => {
+    enterLockScreen();
+    return () => {
+      exitLockScreen();
+    };
+  }, [enterLockScreen, exitLockScreen]);
+
   return (
     <Routes>
-      <Route index element={<SecretChamberLanding />} />
-      <Route path="hub" element={<ChamberHub />} />
-      <Route path="level/:levelId" element={<GameIntroduction />} />
-      <Route path="level/1/study" element={<DetectiveStudy />} />
-      <Route path="level/1/puzzle/:puzzleId" element={<PuzzleSceneRouter />} />
-      <Route path="level/:levelId/play" element={<LevelEntryPoint />} />
-      <Route path="level/:levelId/complete" element={<LevelCompletionTransition />} />
-      <Route path="*" element={<Navigate to="/secret-chamber" replace />} />
+      <Route
+        path="/"
+        element={<OpeningEntrance onEnterUniverse={() => navigate('/verify')} />}
+      />
+      <Route
+        path="/verify"
+        element={
+          <SanctuaryGate
+            onBackToOpening={() => navigate('/')}
+            onUnlocked={() => {
+              const from = (location.state as { from?: string } | null)?.from;
+              navigate(from && from !== '/' && from !== '/verify' ? from : '/chapters', {
+                replace: true,
+              });
+            }}
+          />
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to="/"
+            replace
+            state={{ from: location.pathname }}
+          />
+        }
+      />
     </Routes>
   );
-});
+}
 
-const SecretChamberShell = memo(function SecretChamberShell() {
-  return (
-    <ProgressManager>
-      <SecretChamberRoutes />
-    </ProgressManager>
-  );
-});
-
-function UniverseExperience() {
+function UniverseAppShell() {
   const {
-    user,
-    authReady,
     serverAuthReady,
     serverUnlocked,
-    accessTier,
-    isAdmin,
-    visitorProfile,
     universeProfile,
   } = useUniverse();
-
-  const location = useLocation();
-  const navigate = useNavigate();
+  const { focusMode } = useReadingFocus();
+  const reducedMotion = Boolean(useReducedMotion());
 
   const [wishModalOpen, setWishModalOpen] = useState(false);
   const [wishModalType, setWishModalType] = useState<WishMessageType>('letter');
-  const [adminDrawerOpen, setAdminDrawerOpen] = useState(false);
-  const [adminPreset, setAdminPreset] = useState<AdminMediaPreset | null>(null);
+
+  const location = useLocation();
 
   const isSecretChamberRoute = location.pathname.startsWith('/secret-chamber');
-
-  const isFullUniverseUnlocked =
-    Boolean(universeProfile) &&
-    (serverUnlocked || (authReady && (accessTier === 'visitor' || accessTier === 'admin')));
-
-  // Invited contributors (with an approved/pending/revoked contributor record & NO full unlock)
-  // are routed exclusively to the isolated Contributor Portal.
-  const showContributorPortal =
-    !isFullUniverseUnlocked &&
-    authReady &&
-    Boolean(user && user.emailVerified) &&
-    !isAdmin &&
-    Boolean(visitorProfile) &&
-    (accessTier === 'contributor' || accessTier === 'pending' || accessTier === 'revoked');
-
-  // When unlocking from /verify, enter directly into /chapters (preserving any deep link if already on /chapters/* or /people/*)
-  useEffect(() => {
-    if (isFullUniverseUnlocked && location.pathname === '/verify') {
-      navigate('/chapters', { replace: true });
-    }
-  }, [isFullUniverseUnlocked, location.pathname, navigate]);
+  const isFullUniverseUnlocked = serverUnlocked && Boolean(universeProfile);
+  const showTopBar = isFullUniverseUnlocked && !isSecretChamberRoute && !focusMode;
 
   const openWishModal = (type: WishMessageType = 'letter') => {
     setWishModalType(type);
     setWishModalOpen(true);
   };
 
-  const openMediaUploadPreset = (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => {
-    setAdminPreset({
-      tab: 'media',
-      chapter: preset.chapter,
-      category: preset.category,
-      subSlot: preset.subSlot,
-    });
-    setAdminDrawerOpen(true);
-  };
+  if (!serverAuthReady) {
+    return (
+      <div className="min-h-screen bg-[#110A18] flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-8 h-8 border-2 border-[#E6C79C]/35 border-t-[#E6C79C] rounded-full animate-spin mx-auto" />
+          <p className="text-xs tracking-[0.2em] uppercase text-[#C4B7CE]">Loading</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-[#110A18] text-[#F7F1EB] relative film-grain">
-      <ScrollToTopOnRouteChange />
+    <div className="min-h-screen bg-[#110A18] text-[#F7F1EB] print:bg-white print:text-[#1F1416] print:min-h-0">
+      <div className="print:hidden">
+        <ScrollToTopOnRouteChange />
 
-      <AnimatePresence mode="wait">
-        {!serverAuthReady ? (
-          <motion.div
-            key="boot-backdrop"
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-            className="min-h-screen w-full"
-            style={{
-              background:
-                'radial-gradient(ellipse 85% 70% at 50% 42%, #241030 0%, #14081C 52%, #0B0411 100%)',
-            }}
-          />
-        ) : showContributorPortal ? (
-          <motion.div
-            key="contributor-portal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="min-h-screen w-full"
-          >
-            <ContributorPortal onBackToGate={() => navigate('/verify')} />
-          </motion.div>
+        {!serverUnlocked ? (
+          <PublicEntranceShell />
         ) : !isFullUniverseUnlocked ? (
-          location.pathname === '/verify' ||
-          location.pathname.startsWith('/chapters') ||
-          location.pathname.startsWith('/people') ||
-          location.pathname.startsWith('/secret-chamber') ? (
-            <motion.div
-              key="verify-gate"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="min-h-screen w-full"
-            >
-              <AtmosphericBackdrop />
-              <SanctuaryGate onBackToOpening={() => navigate('/')} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="opening-entrance"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="min-h-screen w-full"
-            >
-              <OpeningEntrance onEnterUniverse={() => navigate('/verify')} />
-            </motion.div>
-          )
+          <div className="min-h-screen bg-[#110A18] flex items-center justify-center">
+            <div className="text-center space-y-3">
+              <div className="w-8 h-8 border-2 border-[#E6C79C]/35 border-t-[#E6C79C] rounded-full animate-spin mx-auto" />
+              <p className="text-xs tracking-[0.2em] uppercase text-[#C4B7CE]">
+                Opening your pages...
+              </p>
+            </div>
+          </div>
         ) : (
-          <motion.div
-            key="protected-universe"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="min-h-screen w-full"
-          >
-            {!isSecretChamberRoute && (
-              <UniverseTopBar
-                onOpenWishModal={() => openWishModal('letter')}
-                onOpenAdminDrawer={() => {
-                  setAdminPreset(null);
-                  setAdminDrawerOpen(true);
-                }}
-              />
-            )}
+          <ChamberCompanionProvider>
+            <ProgressManager>
+              <div className="relative z-10 min-h-screen flex flex-col">
+              {showTopBar && (
+                <UniverseTopBar onOpenWishModal={() => openWishModal('letter')} />
+              )}
 
-            <Routes>
-              <Route path="/" element={<Navigate to="/chapters" replace />} />
-              <Route path="/verify" element={<Navigate to="/chapters" replace />} />
-              <Route
-                path="/chapters"
-                element={<ChaptersDirectoryPage onOpenMediaUpload={openMediaUploadPreset} />}
-              />
-              <Route
-                path="/chapters/the-night-that-forgot-the-clock"
-                element={<Page01NightClock onOpenMediaUpload={openMediaUploadPreset} />}
-              />
-              <Route
-                path="/chapters/the-bunny-that-reminded-me-of-you"
-                element={<Page02BunnyGift onOpenMediaUpload={openMediaUploadPreset} />}
-              />
-              <Route
-                path="/chapters/the-first-pages-we-made"
-                element={<Page03FirstPages onOpenMediaUpload={openMediaUploadPreset} />}
-              />
-              <Route
-                path="/chapters/the-game-that-has-your-heart"
-                element={<Page04CricketHeart onOpenMediaUpload={openMediaUploadPreset} />}
-              />
-              <Route
-                path="/chapters/the-little-things-that-give-you-away"
-                element={<Page05LittleThings onOpenMediaUpload={openMediaUploadPreset} />}
-              />
-              <Route
-                path="/chapters/the-people-who-know-you"
-                element={
-                  <Page06PeopleSky
-                    onOpenWishModal={() => openWishModal('letter')}
-                    onOpenMediaUpload={openMediaUploadPreset}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={location.pathname}
+                initial={reducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reducedMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.2, ease: 'easeOut' }}
+                className="flex-1 flex flex-col"
+              >
+                <Routes location={location}>
+                  <Route path="/" element={<Navigate to="/chapters" replace />} />
+                  <Route path="/home" element={<Navigate to="/chapters" replace />} />
+                  <Route path="/verify" element={<Navigate to="/chapters" replace />} />
+                  <Route path="/chapters" element={<ChaptersDirectoryPage />} />
+
+                  {/* Three Primary Narrative Story Sections */}
+                  <Route path="/how-it-started" element={<HowItStartedSectionPage />} />
+                  <Route
+                    path="/how-it-started/six-hour-conversation"
+                    element={<SixHourConversationPage />}
                   />
-                }
-              />
-              <Route
-                path="/chapters/december-six"
-                element={<Page07DecemberSix onOpenMediaUpload={openMediaUploadPreset} />}
-              />
-              <Route
-                path="/people/:slug"
-                element={<PersonStoryPage onOpenWishModal={() => openWishModal('letter')} />}
-              />
-              <Route path="/secret-chamber/*" element={<SecretChamberShell />} />
-              <Route path="*" element={<Navigate to="/chapters" replace />} />
-            </Routes>
+                  <Route path="/special-memories" element={<SpecialMemoriesSectionPage />} />
+                  <Route path="/things-we-hold-dear" element={<ThingsWeHoldDearSectionPage />} />
+
+                  {/* Preserved Existing Memory Chapter Routes */}
+                  <Route
+                    path="/chapters/the-night-that-forgot-the-clock"
+                    element={<Page01NightClock />}
+                  />
+                  <Route
+                    path="/chapters/the-bunny-that-reminded-me-of-you"
+                    element={<Page02BunnyGift />}
+                  />
+                  <Route
+                    path="/chapters/the-first-pages-we-made"
+                    element={<Page03FirstPages />}
+                  />
+                  <Route
+                    path="/chapters/the-game-that-has-your-heart"
+                    element={<Page04CricketHeart />}
+                  />
+                  <Route
+                    path="/chapters/the-little-things-that-give-you-away"
+                    element={<Page05LittleThings />}
+                  />
+                  <Route
+                    path="/chapters/the-people-who-know-you"
+                    element={<Page06PeopleSky onOpenWishModal={() => openWishModal('letter')} />}
+                  />
+                  <Route
+                    path="/chapters/december-six"
+                    element={<Page07DecemberSix />}
+                  />
+                  <Route
+                    path="/people/:slug"
+                    element={<PersonStoryPage onOpenWishModal={() => openWishModal('letter')} />}
+                  />
+
+                  {/* Secret Chamber Routes */}
+                  <Route path="/secret-chamber" element={<SecretChamberLanding />} />
+                  <Route path="/secret-chamber/hub" element={<ChamberHub />} />
+                  <Route
+                    path="/secret-chamber/convergence"
+                    element={<SanctumChamberPreview kind="convergence" />}
+                  />
+                  <Route
+                    path="/secret-chamber/final"
+                    element={<SanctumChamberPreview kind="final" />}
+                  />
+                  <Route path="/secret-chamber/wing/:wingId" element={<WingEntranceView />} />
+                  <Route
+                    path="/secret-chamber/wing/:wingId/level/:levelNumber"
+                    element={<ChamberTrialView />}
+                  />
+                  <Route path="/secret-chamber/level/:levelId" element={<GameIntroduction />} />
+                  <Route path="/secret-chamber/level/:levelId/play" element={<LevelEntryPoint />} />
+                  <Route path="/secret-chamber/level/1/study" element={<DetectiveStudy />} />
+                  <Route
+                    path="/secret-chamber/level/1/puzzle/:puzzleId"
+                    element={<PuzzleSceneRouter />}
+                  />
+                  <Route
+                    path="/secret-chamber/level/:levelId/complete"
+                    element={<LevelCompletionTransition />}
+                  />
+
+                  <Route path="*" element={<Navigate to="/chapters" replace />} />
+                </Routes>
+              </motion.div>
+            </AnimatePresence>
+
+            <PetWorldLayer />
 
             <WishComposerModal
               open={wishModalOpen}
@@ -251,33 +264,32 @@ function UniverseExperience() {
               onClose={() => setWishModalOpen(false)}
             />
 
-            {isAdmin && (
-              <AdminStudioDrawer
-                open={adminDrawerOpen}
-                initialPreset={adminPreset}
-                onClose={() => {
-                  setAdminDrawerOpen(false);
-                  setAdminPreset(null);
-                }}
-              />
-            )}
-          </motion.div>
+            <SavedKeepsakesDrawer />
+          </div>
+          </ProgressManager>
+          </ChamberCompanionProvider>
         )}
-      </AnimatePresence>
 
-      {!isSecretChamberRoute && <AudioController />}
+      <FloatingSoundtrackControl dockedInMobileHeader={showTopBar} />
+      </div>
+
+      {isFullUniverseUnlocked && <PrintableMemoryBook />}
     </div>
   );
 }
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        <UniverseProvider>
-          <UniverseExperience />
-        </UniverseProvider>
-      </MotionConfig>
-    </ErrorBoundary>
+    <UniverseProvider>
+      <KeepsakeProvider>
+        <ReadingFocusProvider>
+          <SoundtrackProvider>
+            <PetWorldProvider>
+              <UniverseAppShell />
+            </PetWorldProvider>
+          </SoundtrackProvider>
+        </ReadingFocusProvider>
+      </KeepsakeProvider>
+    </UniverseProvider>
   );
 }

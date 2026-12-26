@@ -1,122 +1,87 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { ArrowRight, KeyRound, Sparkles, Star } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowDown, ArrowRight, Bookmark, Compass, LayoutGrid, Sparkles } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
+import { getContributorPath, readVisitedChapterPaths } from '../data/chaptersCatalog';
 import {
-  CHAPTERS_DIRECTORY,
-  getContributorPath,
-  readVisitedChapterPaths,
-} from '../data/chaptersCatalog';
-import { isSafeMediaUrl } from '../lib/mediaUtils';
-import type { MediaCategory, MediaItem, RelatedChapter } from '../types/archive';
+  BEGINNINGS_CHAPTERS,
+  readBeginningsBookmark,
+  type BeginningsBookmark,
+} from '../data/beginningsBook';
+import {
+  PRIMARY_STORY_SECTIONS,
+  getSectionVisitedCount,
+  type PrimaryStorySectionId,
+} from '../data/storySections';
 import {
   EditorialPhoto,
   MediaLightboxModal,
   type LightboxSlide,
 } from '../components/media/EditorialMedia';
-import { CrescentMoonSvg, GlowingStarSvg, StorybookCloudSvg } from '../components/storybook/StorybookArtwork';
-import { BloomingPeonySvg } from '../components/opening/FloralSvgArtwork';
+import { GlowingStarSvg } from '../components/storybook/StorybookArtwork';
 import {
-  BunnyGiftSvg,
   CarnationSvg,
+  FloodlitStadiumSvg,
   LeatherDiaryCraftSvg,
-  NightClockSvg,
+  RanunculusSvg,
 } from '../components/chapters/ChapterArtwork';
+import { BloomingPeonySvg } from '../components/opening/FloralSvgArtwork';
+import { LivingCosmicBackdrop } from '../components/dashboard/LivingCosmicBackdrop';
+import { UniverseConstellationMap } from '../components/dashboard/UniverseConstellationMap';
 
-function pickPreviewMediaForChapter(
-  chapterKey: RelatedChapter,
-  mediaItems: MediaItem[]
-): MediaItem | undefined {
-  const published = mediaItems.filter((m) => m.isPublished && m.mediaType === 'image');
-  const direct = published.find((m) => m.relatedChapter === chapterKey);
-  if (direct) return direct;
-  const fallbackByChapter: Partial<Record<RelatedChapter, MediaCategory[]>> = {
-    chapter_01: ['sonakshi_irfan', 'sonakshi_portraits'],
-    chapter_02: ['bunny_gift'],
-    chapter_03: ['diary_making', 'first_date'],
-    chapter_04: ['cricket_photos'],
-    chapter_05: ['sonakshi_candid', 'ash_photos'],
-    chapter_06: ['friends_photos'],
-    chapter_07: ['birthday_montage', 'sonakshi_portraits'],
-  };
-  const cats = fallbackByChapter[chapterKey] || [];
-  return published.find((m) => cats.includes(m.category));
-}
+type BrowseMode = 'entrances' | 'constellation';
 
-function ChapterCardVisualPreview({
-  chapterKey,
-  previewMedia,
-}: {
-  chapterKey: RelatedChapter;
-  previewMedia?: MediaItem;
-}) {
-  if (previewMedia && isSafeMediaUrl(previewMedia.url, false)) {
-    return (
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-[#140B1E]">
-        <img
-          src={previewMedia.url}
-          alt={previewMedia.title}
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
-        />
-      </div>
-    );
-  }
+export function ChaptersDirectoryPage() {
+  const { mediaItems, contributors } = useUniverse();
+  const navigate = useNavigate();
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
-  return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/12 bg-[#140B1E]/75 flex items-center justify-center p-4">
-      {chapterKey === 'chapter_01' && <NightClockSvg active />}
-      {chapterKey === 'chapter_02' && <BunnyGiftSvg opened />}
-      {chapterKey === 'chapter_03' && <LeatherDiaryCraftSvg stitched />}
-      {chapterKey === 'chapter_04' && (
-        <div className="text-center space-y-1.5">
-          <p className="text-[10px] tracking-[0.22em] uppercase text-[#7DD3A8]">
-            Tamil Nadu · All-Rounder
-          </p>
-          <p className="font-display italic text-2xl text-[#E6C79C]">Cricket</p>
-        </div>
-      )}
-      {chapterKey === 'chapter_05' && (
-        <div className="flex items-center gap-3">
-          <CarnationSvg tone="powder" size={56} />
-          <BloomingPeonySvg tone="blush" size={64} animateBloom={false} />
-        </div>
-      )}
-      {chapterKey === 'chapter_06' && (
-        <div className="flex items-center gap-3">
-          <GlowingStarSvg size={20} color="#B8D8EE" />
-          <GlowingStarSvg size={28} color="#E6C79C" />
-          <GlowingStarSvg size={20} color="#7DD3A8" />
-        </div>
-      )}
-      {chapterKey === 'chapter_07' && <BloomingPeonySvg tone="blush" size={84} animateBloom={false} />}
-    </div>
-  );
-}
-
-export function ChaptersDirectoryPage({
-  onOpenMediaUpload,
-}: {
-  onOpenMediaUpload?: (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => void;
-}) {
-  const { universeProfile, mediaItems, contributors, isAdmin } = useUniverse();
-  const [selectedTraitIdx, setSelectedTraitIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [browseMode, setBrowseMode] = useState<BrowseMode>('entrances');
+  const [visitedPaths, setVisitedPaths] = useState<string[]>(() => readVisitedChapterPaths());
+  const [bookBookmark, setBookBookmark] = useState<BeginningsBookmark | null>(() =>
+    readBeginningsBookmark()
+  );
 
-  const visitedPaths = readVisitedChapterPaths();
-  const traits = universeProfile?.personalityTraits ?? [];
-  const activeTrait = traits[selectedTraitIdx] || traits[0];
+  useEffect(() => {
+    const syncProgress = () => {
+      setVisitedPaths(readVisitedChapterPaths());
+      setBookBookmark(readBeginningsBookmark());
+    };
+    syncProgress();
+    window.addEventListener('focus', syncProgress);
+    window.addEventListener('storage', syncProgress);
+    return () => {
+      window.removeEventListener('focus', syncProgress);
+      window.removeEventListener('storage', syncProgress);
+    };
+  }, []);
+
+  const randomMemoryDestinations = useMemo(() => {
+    const pool: string[] = [
+      ...BEGINNINGS_CHAPTERS.map((ch) => `/how-it-started?chapter=${ch.id}`),
+      '/special-memories',
+      '/chapters/the-game-that-has-your-heart',
+      '/things-we-hold-dear',
+      '/chapters/the-little-things-that-give-you-away',
+      '/chapters/the-people-who-know-you',
+      '/chapters/december-six',
+    ];
+    contributors.forEach((person) => {
+      if (person.letter?.trim() || person.birthdayWish?.trim() || person.sharedMemory?.trim()) {
+        pool.push(getContributorPath(person));
+      }
+    });
+    return pool;
+  }, [contributors]);
+
+  const handleOpenRandomMemory = () => {
+    if (randomMemoryDestinations.length === 0) return;
+    const pick =
+      randomMemoryDestinations[Math.floor(Math.random() * randomMemoryDestinations.length)];
+    navigate(pick);
+  };
 
   const heroPhotos = mediaItems.filter(
     (m) =>
@@ -140,62 +105,120 @@ export function ChaptersDirectoryPage({
         }))
       : [heroDefaultSlide];
 
+  const scrollToStoryEntrances = () => {
+    const target = document.getElementById('story-entrances');
+    if (target) {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  };
+
+  const renderSectionArtwork = (sectionId: PrimaryStorySectionId) => {
+    if (sectionId === 'how-it-started') {
+      return (
+        <div className="relative h-56 sm:h-64 rounded-2xl overflow-hidden border border-[#E6C79C]/25 bg-gradient-to-br from-[#FBF2E2] via-[#F2E2C7] to-[#E2C9A3] flex items-center justify-center p-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-12 -right-10 w-44 h-44 rounded-full blur-2xl opacity-70"
+            style={{ background: 'radial-gradient(circle, #FFF8E6, transparent 70%)' }}
+          />
+          <div className="relative z-10 flex items-center justify-center gap-2 scale-90 sm:scale-95 transition-transform duration-500 ease-out group-hover:scale-100">
+            <LeatherDiaryCraftSvg stitched />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 left-3 opacity-85"
+          >
+            <BloomingPeonySvg tone="blush" size={44} animateBloom={false} />
+          </div>
+          <span className="pointer-events-none absolute bottom-3 right-4 font-hand text-xl text-[#7D4B37]">
+            the beginning
+          </span>
+        </div>
+      );
+    }
+
+    if (sectionId === 'special-memories') {
+      return (
+        <div className="relative h-56 sm:h-64 rounded-2xl overflow-hidden border border-[#7DD3A8]/25 bg-gradient-to-b from-[#0E2B20] via-[#0A1E17] to-[#081312] flex items-center justify-center p-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-10 inset-x-6 h-24 rounded-full blur-2xl opacity-45"
+            style={{ background: 'radial-gradient(circle, #E8B87D, transparent 72%)' }}
+          />
+          <div className="relative z-10 w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+            <FloodlitStadiumSvg lightsOn reducedMotion={prefersReducedMotion} />
+          </div>
+          <span className="pointer-events-none absolute bottom-3 right-4 font-hand text-xl text-[#E8B87D]/95">
+            moments kept
+          </span>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        className="relative h-56 sm:h-64 rounded-2xl overflow-hidden border border-[#F2B8C6]/28 flex items-center justify-center p-5"
+        style={{
+          background:
+            'radial-gradient(circle at 22% 28%, rgba(184, 216, 238, 0.34), transparent 55%), radial-gradient(circle at 78% 24%, rgba(242, 184, 198, 0.32), transparent 55%), radial-gradient(circle at 52% 88%, rgba(203, 182, 232, 0.34), transparent 60%), linear-gradient(155deg, #25193A 0%, #1C142E 100%)',
+        }}
+      >
+        <div className="relative z-10 flex items-center justify-center gap-2 transition-transform duration-500 ease-out group-hover:scale-105">
+          <CarnationSvg tone="powder" size={62} />
+          <BloomingPeonySvg tone="blush" size={82} animateBloom={false} />
+          <RanunculusSvg tone="lilac" size={64} />
+        </div>
+        <span className="pointer-events-none absolute bottom-3 right-4 font-hand text-xl text-[#F2B8C6]">
+          little favourites
+        </span>
+      </div>
+    );
+  };
+
   return (
     <main
-      className="min-h-screen relative overflow-hidden px-5 sm:px-8 pt-10 pb-24"
+      className="min-h-screen relative overflow-x-clip px-5 sm:px-8 pt-10 sm:pt-14 pb-28"
       style={{
         background:
-          'radial-gradient(ellipse 90% 60% at 50% 8%, #25133E 0%, #160A24 55%, #0F0716 100%)',
+          'radial-gradient(ellipse 92% 62% at 50% 4%, #25133E 0%, #160A24 55%, #0F0716 100%)',
       }}
     >
-      {/* Subtle drifting twilight clouds */}
-      <div
-        className="pointer-events-none fixed inset-x-0 top-16 flex justify-between px-6 sm:px-14 opacity-40"
-        aria-hidden="true"
-      >
-        <StorybookCloudSvg width={200} tone="lavender" />
-        <div className="hidden md:block mt-8">
-          <StorybookCloudSvg width={170} tone="plum" />
-        </div>
-      </div>
+      <LivingCosmicBackdrop />
 
-      <div className="max-w-6xl mx-auto relative z-10 space-y-16">
-        {/* Editorial Arrival Hero */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-2">
+      <div className="max-w-6xl mx-auto relative z-10 space-y-20 sm:space-y-24">
+        {/* CINEMATIC, CALM, EMOTIONAL HERO */}
+        <section
+          data-pet-section="home-hero"
+          aria-labelledby="hero-sonakshi-heading"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pt-2 sm:pt-4"
+        >
+          {/* Framed Portrait Column */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-5 max-w-sm sm:max-w-md mx-auto lg:max-w-none w-full"
           >
-            <div className="relative group rounded-[24px] p-[2px] shadow-[0_24px_60px_-14px_rgba(122,18,32,0.55)]">
-              <motion.div
-                aria-hidden="true"
-                animate={{ opacity: [0.45, 0.78, 0.45], scale: [0.985, 1.015, 0.985] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="pointer-events-none absolute -inset-2 rounded-[28px] blur-xl"
-                style={{
-                  background:
-                    'radial-gradient(circle at 35% 30%, rgba(168, 28, 46, 0.52), rgba(230, 199, 156, 0.22) 55%, transparent 82%)',
-                }}
-              />
-
+            <div className="relative rounded-[24px] p-[1.5px] bg-gradient-to-b from-[#E6C79C]/65 via-[#F2B8C6]/35 to-[#8A2237]/45 shadow-[0_30px_80px_-20px_rgba(122,18,32,0.58)]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[24px] overflow-hidden"
+                className="pointer-events-none absolute -inset-4 rounded-[32px] blur-2xl opacity-55"
+                style={{
+                  background:
+                    'radial-gradient(circle at 38% 30%, rgba(168, 28, 46, 0.45), rgba(230, 199, 156, 0.2) 55%, transparent 82%)',
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-3 -left-3 z-20 opacity-85"
               >
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-                  className="absolute -inset-[45%]"
-                  style={{
-                    background:
-                      'conic-gradient(from 0deg, rgba(230,199,156,0.88), rgba(242,184,198,0.48), rgba(139,24,42,0.78), rgba(45,12,24,0.65), rgba(230,199,156,0.88))',
-                  }}
-                />
+                <GlowingStarSvg size={20} color="#E6C79C" />
               </div>
 
-              <div className="relative rounded-[22px] p-2 bg-gradient-to-b from-[#2A0E19] via-[#1C0A14] to-[#140812] ring-1 ring-inset ring-[#E6C79C]/25">
+              <div className="relative rounded-[22px] p-2 bg-gradient-to-b from-[#2A0E19] via-[#1C0A14] to-[#140812]">
                 <EditorialPhoto
                   src={heroPortrait?.url || heroDefaultSlide.url}
                   alt={heroPortrait?.title || 'Sonakshi Agarwal'}
@@ -205,255 +228,254 @@ export function ChaptersDirectoryPage({
                   aspectRatio="portrait"
                   aspectClass="aspect-[3/4]"
                   priority
-                  className="[&_button]:rounded-[16px] [&_button]:border-[#F2D2D8]/25 [&_button]:bg-[#220912]"
+                  className="[&_button]:rounded-[16px] [&_button]:border-[#F2D2D8]/22 [&_button]:bg-[#220912]"
                   onOpenLightbox={() => setLightboxOpen(true)}
                 />
               </div>
             </div>
-            {isAdmin && onOpenMediaUpload && (
-              <div className="mt-3 flex justify-center lg:justify-start">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenMediaUpload({
-                      chapter: 'chapter_07',
-                      category: 'sonakshi_portraits',
-                      subSlot: 'dec6_hero',
-                    })
-                  }
-                  className="text-xs text-[#E6C79C]/80 hover:text-[#E6C79C] underline underline-offset-4 cursor-pointer"
-                >
-                  Change cover photo
-                </button>
-              </div>
-            )}
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-6 text-center lg:text-left"
-          >
-            <div className="flex items-center justify-center lg:justify-start gap-3">
-              <CrescentMoonSvg size={54} />
-              <GlowingStarSvg size={20} color="#E6C79C" />
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-xs tracking-[0.22em] uppercase text-[#E6C79C]">
-                December 6, 2026
+          {/* Restrained Editorial Hero Copy + Single Primary CTA */}
+          <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-4"
+            >
+              <p className="font-display italic text-2xl sm:text-3xl text-[#E6C79C]">
+                Hey Sonakshi.
               </p>
-              <h1 className="font-display text-5xl sm:text-6xl md:text-7xl text-[#F7F1EB] tracking-tight text-balance">
-                Hey Sonakshi
-              </h1>
-            </div>
 
-            <blockquote className="rounded-2xl bg-[#1A0E2C]/75 border border-[#CBB6E8]/22 px-6 py-5 backdrop-blur-sm">
-              <p className="font-display italic text-xl sm:text-2xl text-[#F7F1EB]/95 leading-relaxed">
-                “{universeProfile?.chapterOneCopy}”
-              </p>
-            </blockquote>
-
-            {traits.length > 0 && (
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-                  {traits.map((item, idx) => {
-                    const active = idx === selectedTraitIdx;
-                    return (
-                      <button
-                        key={item.trait}
-                        type="button"
-                        onClick={() => setSelectedTraitIdx(idx)}
-                        className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs transition-colors cursor-pointer border ${
-                          active
-                            ? 'bg-[#E6C79C] text-[#110A18] border-[#E6C79C] font-medium'
-                            : 'bg-[#1A102B]/75 text-[#F7F1EB] border-[#CBB6E8]/25 hover:border-[#E6C79C]/55'
-                        }`}
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>{item.trait}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {activeTrait && (
-                  <p className="text-sm sm:text-base text-[#C4B7CE] leading-relaxed">
-                    {activeTrait.description}
-                  </p>
-                )}
-              </div>
-            )}
-          </motion.div>
-        </section>
-
-        {/* Main 7-Chapter Visual Directory Grid */}
-        <section aria-labelledby="directory-heading" className="space-y-7">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#F7F1EB]/10 pb-4">
-            <div>
-              <p className="text-xs tracking-[0.2em] uppercase text-[#B8D8EE]">
-                Take a look around
-              </p>
-              <h2 id="directory-heading" className="font-display text-3xl sm:text-4xl text-[#F7F1EB] mt-1">
-                Everything I Put Together for You
-              </h2>
-            </div>
-            <p className="text-xs sm:text-sm text-[#C4B7CE]">
-              Open any page below in whichever order you feel like.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CHAPTERS_DIRECTORY.map((chapter, idx) => {
-              const previewMedia = pickPreviewMediaForChapter(chapter.key, mediaItems);
-              const visited = visitedPaths.includes(chapter.path);
-              const isFinale = chapter.key === 'chapter_07';
-
-              return (
-                <Link
-                  key={chapter.path}
-                  to={chapter.path}
-                  className={`group rounded-2xl border border-white/12 hover:border-white/30 p-5 flex flex-col justify-between gap-5 transition-all duration-300 hover:-translate-y-1 shadow-xl ${
-                    isFinale ? 'md:col-span-2 lg:col-span-3' : ''
-                  }`}
-                  style={{
-                    background: `linear-gradient(155deg, ${chapter.worldPalette.bgFrom}, ${chapter.worldPalette.bgVia} 55%, ${chapter.worldPalette.bgTo})`,
-                  }}
-                >
-                  <div
-                    className={
-                      isFinale
-                        ? 'grid grid-cols-1 md:grid-cols-12 gap-6 items-center'
-                        : 'space-y-4'
-                    }
-                  >
-                    <div className={isFinale ? 'md:col-span-5' : ''}>
-                      <ChapterCardVisualPreview
-                        chapterKey={chapter.key}
-                        previewMedia={previewMedia}
-                      />
-                    </div>
-
-                    <div className={isFinale ? 'md:col-span-7 space-y-3' : 'space-y-2.5'}>
-                      <div className="flex items-center justify-between gap-2 text-[11px] tracking-[0.18em] uppercase">
-                        <span style={{ color: chapter.worldPalette.accent }}>
-                          {chapter.number} · 0{idx + 1} / 07
-                        </span>
-                        {visited && (
-                          <span className="text-[#C4B7CE]/80">Seen</span>
-                        )}
-                      </div>
-
-                      <h3 className="font-display text-2xl sm:text-3xl text-[#F7F1EB] leading-snug">
-                        {chapter.title}
-                      </h3>
-
-                      <p className="text-xs tracking-[0.12em] uppercase text-[#C4B7CE]/85">
-                        {chapter.subtitle}
-                      </p>
-
-                      <p className="text-sm text-[#C4B7CE] leading-relaxed">
-                        {chapter.summary}
-                      </p>
-
-                      <div className="pt-2 inline-flex items-center gap-2 text-xs font-medium tracking-[0.14em] uppercase">
-                        <span style={{ color: chapter.worldPalette.accent }}>
-                          {isFinale ? 'Take a look' : 'See this memory'}
-                        </span>
-                        <ArrowRight
-                          className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"
-                          style={{ color: chapter.worldPalette.accent }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Direct Links to Contributors' Personal Story Pages */}
-        {contributors.length > 0 && (
-          <section className="rounded-2xl border border-[#B8D8EE]/18 bg-[#0A182D]/82 p-6 sm:p-8 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="text-xs tracking-[0.2em] uppercase text-[#B8D8EE]">
-                  From Your Friends & Family
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl text-[#F7F1EB] mt-1">
-                  See what everyone has written for you
-                </h2>
-              </div>
-              <Link
-                to="/chapters/the-people-who-know-you"
-                className="inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-[#E6C79C] hover:text-[#F2B8C6]"
+              <h1
+                id="hero-sonakshi-heading"
+                className="font-display text-4xl sm:text-6xl lg:text-[3.9rem] text-[#F7F1EB] tracking-tight text-balance leading-[1.08]"
               >
-                <span>Open all messages</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
+                Some moments deserve their own little universe.
+              </h1>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-              {contributors.map((person) => (
-                <Link
-                  key={person.id}
-                  to={getContributorPath(person)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#071120] border border-[#B8D8EE]/16 hover:border-[#E6C79C]/55 flex items-center gap-2 transition-colors"
-                >
-                  <Star className="w-3.5 h-3.5 text-[#E6C79C] shrink-0" />
-                  <span className="text-xs sm:text-sm text-[#F7F1EB] truncate">
-                    {person.name}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+              <p className="text-base sm:text-lg text-[#D2C6DC] leading-relaxed max-w-xl mx-auto lg:mx-0">
+                A collection of beginnings, memories and little things I hope you always remember.
+              </p>
+            </motion.div>
 
-        {/* Independent Secret Chamber Mystery Wing */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3"
+            >
+              <button
+                type="button"
+                onClick={scrollToStoryEntrances}
+                className="min-h-[48px] inline-flex items-center gap-3 px-7 py-3.5 rounded-xl bg-[#E6C79C] text-[#110A18] hover:bg-[#F3DAB4] transition-colors text-xs tracking-[0.2em] uppercase font-semibold cursor-pointer shadow-[0_14px_38px_-12px_rgba(230,199,156,0.55)] whitespace-nowrap"
+              >
+                <span>Explore Our Story</span>
+                <ArrowDown className="w-4 h-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenRandomMemory}
+                className="min-h-[48px] inline-flex items-center gap-2.5 px-5 py-3.5 rounded-xl border border-[#E6C79C]/35 bg-[#1B1028]/75 hover:border-[#E6C79C]/75 hover:bg-[#251536] text-[#E6C79C] hover:text-[#FAF0DE] transition-colors text-xs tracking-[0.16em] uppercase font-medium cursor-pointer whitespace-nowrap"
+              >
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>Open a Random Memory</span>
+              </button>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* THREE LARGE VISUAL STORY ENTRANCE CARDS (OR 3-SECTION CONSTELLATION MAP) */}
         <section
-          aria-labelledby="secret-chamber-entry-heading"
-          className="rounded-2xl border border-[#D4AF6A]/32 bg-gradient-to-br from-[#19090F] via-[#11060A] to-[#080305] p-6 sm:p-8 shadow-2xl"
+          id="story-entrances"
+          data-pet-section="story-entrances"
+          aria-labelledby="story-entrances-heading"
+          className="scroll-mt-24 space-y-9"
         >
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center">
-            <div className="md:col-span-5 aspect-[16/10] rounded-xl overflow-hidden border border-[#D4AF6A]/30">
-              <img
-                src="/assets/aistudio/chamber_entry_2d.jpg"
-                alt="2D illustration of gothic double doors with a glowing golden keyhole and an orange Persian cat in a candlelit burgundy hallway"
-                referrerPolicy="no-referrer"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="md:col-span-7 space-y-4">
-              <p className="text-xs tracking-[0.24em] uppercase text-[#D4AF6A]">
-                Private Mystery Experience
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 border-b border-[#F7F1EB]/10 pb-5">
+            <div className="space-y-1.5">
+              <p className="text-xs tracking-[0.24em] uppercase text-[#E6C79C]">
+                Three Chapters of the Story
               </p>
               <h2
-                id="secret-chamber-entry-heading"
-                className="font-display text-3xl sm:text-4xl text-[#F3E5C8] tracking-[0.04em]"
+                id="story-entrances-heading"
+                className="font-display text-3xl sm:text-5xl text-[#F7F1EB]"
               >
-                THE SECRET CHAMBER
+                Where Would You Like to Begin?
               </h2>
-              <p className="text-sm sm:text-base text-[#C8B9AE] leading-relaxed">
-                Five locked doors, five secrets, and an orange Persian cat who thinks she runs the
-                hallway. Step inside when you are ready.
-              </p>
-              <div className="pt-1">
-                <Link
-                  to="/secret-chamber"
-                  className="min-h-[44px] inline-flex items-center gap-2.5 px-6 py-3 rounded-lg border border-[#D4AF6A]/70 bg-gradient-to-b from-[#3E1320] to-[#1E080F] text-[#F6E8CE] hover:border-[#F5D896] transition-colors text-xs tracking-[0.18em] uppercase font-medium"
-                >
-                  <KeyRound className="w-4 h-4 text-[#D4AF6A]" />
-                  <span>Approach the Chamber Doors</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#D4AF6A]" />
-                </Link>
-              </div>
+            </div>
+
+            {/* Clean Toggle: Three Entrance Cards | Constellation Map */}
+            <div
+              role="tablist"
+              aria-label="Choose how to explore the three story sections"
+              className="inline-flex items-center self-start md:self-auto p-1 rounded-xl border border-[#F7F1EB]/14 bg-[#140A22]/85"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={browseMode === 'entrances'}
+                onClick={() => setBrowseMode('entrances')}
+                className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap ${
+                  browseMode === 'entrances'
+                    ? 'bg-[#E6C79C]/16 text-[#F7F1EB] border border-[#E6C79C]/45'
+                    : 'text-[#C4B7CE] hover:text-[#F7F1EB] border border-transparent'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5 text-[#E6C79C]" aria-hidden="true" />
+                <span>Story Sections</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={browseMode === 'constellation'}
+                onClick={() => setBrowseMode('constellation')}
+                className={`min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs tracking-[0.14em] uppercase transition-colors cursor-pointer whitespace-nowrap ${
+                  browseMode === 'constellation'
+                    ? 'bg-[#E6C79C]/16 text-[#F7F1EB] border border-[#E6C79C]/45'
+                    : 'text-[#C4B7CE] hover:text-[#F7F1EB] border border-transparent'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5 text-[#E6C79C]" aria-hidden="true" />
+                <span>Constellation Map</span>
+              </button>
             </div>
           </div>
+
+          <AnimatePresence mode="wait">
+            {browseMode === 'constellation' ? (
+              <motion.div
+                key="constellation-mode"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <UniverseConstellationMap visitedPaths={visitedPaths} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="entrances-mode"
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -10 }}
+                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                className="grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch"
+              >
+                {PRIMARY_STORY_SECTIONS.map((section, idx) => {
+                  const isBookSection = section.id === 'how-it-started';
+                  const sectionProgress = getSectionVisitedCount(section, visitedPaths);
+                  const hasBookResume = Boolean(isBookSection && bookBookmark?.chapterId);
+                  const cardTargetPath = hasBookResume && bookBookmark?.chapterId
+                    ? `/how-it-started?chapter=${bookBookmark.chapterId}`
+                    : section.path;
+
+                  const progressMeta = isBookSection
+                    ? bookBookmark?.pageNumber
+                      ? `p. ${String(bookBookmark.pageNumber).padStart(2, '0')} bookmarked`
+                      : '8 chapters inside'
+                    : sectionProgress.visited >= sectionProgress.total && sectionProgress.total > 0
+                      ? 'All explored'
+                      : `${sectionProgress.visited} of ${sectionProgress.total} explored`;
+
+                  const footerLabel = hasBookResume && bookBookmark?.chapterLabel
+                    ? `Continue · ${bookBookmark.chapterLabel}`
+                    : isBookSection
+                      ? 'Open Hardcover Book'
+                      : 'Enter Section';
+
+                  return (
+                    <motion.div
+                      key={section.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{
+                        duration: 0.55,
+                        delay: prefersReducedMotion ? 0 : idx * 0.08,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      className="flex"
+                    >
+                      <Link
+                        to={cardTargetPath}
+                        data-pet-context="story-section"
+                        data-pet-target={section.id}
+                        className="group relative w-full rounded-[26px] border border-white/12 hover:border-white/32 p-5 sm:p-6 flex flex-col justify-between gap-6 transition-all duration-300 hover:-translate-y-1.5 shadow-[0_24px_65px_-24px_rgba(0,0,0,0.82)] overflow-hidden"
+                        style={{
+                          background: `linear-gradient(155deg, ${section.palette.bgFrom}, ${section.palette.bgVia} 56%, ${section.palette.bgTo})`,
+                        }}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-0 left-8 right-8 h-px opacity-40 group-hover:opacity-95 transition-opacity duration-300"
+                          style={{
+                            background: `linear-gradient(90deg, transparent, ${section.palette.accent}, transparent)`,
+                          }}
+                        />
+
+                        <div className="space-y-5">
+                          {renderSectionArtwork(section.id)}
+
+                          <div className="space-y-2 px-1">
+                            <p className="text-[11px] tracking-[0.2em] uppercase font-medium tabular-nums flex items-center gap-2 flex-wrap">
+                              <span style={{ color: section.palette.accent }}>
+                                Section {section.number}
+                              </span>
+                              <span className="text-white/25" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="text-[#CFC2DA]/80 tracking-[0.14em] normal-case font-normal">
+                                {progressMeta}
+                              </span>
+                            </p>
+                            <h3 className="font-display text-3xl sm:text-[2.1rem] text-[#F7F1EB] leading-tight group-hover:text-white transition-colors">
+                              {section.title}
+                            </h3>
+                            <p className="font-display italic text-lg sm:text-xl text-[#DCD0E4] leading-snug">
+                              {section.cardSubtitle}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="pt-4 px-1 border-t border-white/10 flex items-center justify-between gap-2 text-xs tracking-[0.16em] uppercase font-medium">
+                          <span
+                            className="inline-flex items-center gap-1.5 min-w-0 truncate"
+                            style={{ color: section.palette.accent }}
+                          >
+                            {hasBookResume && (
+                              <Bookmark
+                                className="w-3.5 h-3.5 fill-current shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="truncate">{footerLabel}</span>
+                          </span>
+                          <ArrowRight
+                            className="w-4 h-4 shrink-0 group-hover:translate-x-1.5 transition-transform duration-300"
+                            style={{ color: section.palette.accent }}
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
+
+        {/* Small Personal Closing Line */}
+        <footer className="pt-2 pb-4 text-center space-y-2">
+          <div className="flex items-center justify-center gap-2 opacity-75" aria-hidden="true">
+            <GlowingStarSvg size={14} color="#E6C79C" />
+          </div>
+          <p className="font-display italic text-lg sm:text-xl text-[#D1C3DB]/90 max-w-xl mx-auto">
+            Take your time with every page — all of this was kept here for you.
+          </p>
+        </footer>
       </div>
 
       {lightboxOpen && heroSlides.length > 0 && (

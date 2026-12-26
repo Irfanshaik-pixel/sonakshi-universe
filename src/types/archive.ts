@@ -1,26 +1,3 @@
-export type VisitorStatus = 'pending' | 'approved' | 'revoked';
-export type VisitorRole = 'contributor' | 'recipient';
-
-export interface VisitorAccess {
-  uid: string;
-  displayName: string;
-  email: string;
-  relationship: string;
-  role: VisitorRole;
-  status: VisitorStatus;
-  inviteCodeUsed: string;
-  createdAt: unknown;
-  updatedAt: unknown;
-}
-
-export interface InvitePass {
-  code: string;
-  label: string;
-  active: boolean;
-  createdBy: string;
-  createdAt: unknown;
-}
-
 export type WishStatus = 'pending' | 'approved' | 'rejected';
 export type WishMessageType = 'letter' | 'video';
 
@@ -139,11 +116,3 @@ export interface SiteContent {
   updatedBy: string;
   updatedAt?: unknown;
 }
-
-export type AccessTier =
-  | 'unauthenticated'
-  | 'pending'
-  | 'revoked'
-  | 'contributor'
-  | 'visitor'
-  | 'admin';

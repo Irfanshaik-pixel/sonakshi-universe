@@ -306,14 +306,136 @@ const NAMED_CONTRIBUTORS: Array<{ id: string; name: string }> = [
   { id: 'contributor-snigdha', name: 'Snigdha' },
   { id: 'contributor-eva', name: 'Eva' },
   { id: 'contributor-shahul', name: 'Shahul' },
-  { id: 'contributor-oggy', name: 'Oggy' },
-  { id: 'contributor-disha', name: 'Disha' },
-  { id: 'contributor-pranav', name: 'Pranav' },
   { id: 'contributor-yusra', name: 'Yusra' },
-  { id: 'contributor-robin', name: 'Robin' },
+  { id: 'contributor-oggy', name: 'Oggy' },
   { id: 'contributor-deekshith', name: 'Deekshith' },
   { id: 'contributor-sowjanya', name: 'Sowjanya' },
+  { id: 'contributor-rohan', name: 'Rohan' },
+  { id: 'contributor-sheersh', name: 'Sheersh Gupta' },
+  { id: 'contributor-ramya', name: 'Ramya' },
 ];
+
+const SNIGDHA_DEFAULT_LETTER = [
+  'Hiii Paapa… HAPPYYYY BIRTHDAYYY…💖',
+  'I love you to “your” moon and back 🌙✨.',
+  "I remember the first time we properly met, sat down and talked for, I think, an hour. We talked about cricket, and the rest was just something stupid. I really don't know how fast we got this close, and your nicknames for me always come as a surprise. I'm really glad to have met you. You're genuinely one of those people who make life a little more entertaining, a little more chaotic, and definitely a little less boring. Whether we're laughing over the most unnecessary things, having random conversations, me talking shit about someone and you calming me down, or just being absolute idiots, there's never really a dull moment with you around.",
+  "I hope you know how special you are, even though I'm probably never going to say it without making fun of you immediately afterwards.",
+  'Wish you endless happiness, success, love, ridiculously good things that life has to offer, and an unlimited supply of donuts. 😜 I hope you never lose that childish side of yours. Keep laughing at stupid jokes, getting excited over the smallest things, and keep saying "Cheppu" every time we talk in Telugu and you don\'t understand (It\'s too cute, BTW…). And please, never stop being the little kid you are. I hope you get to experience all the little things that make you happy, because you genuinely deserve them.',
+  "Also, I hope you get everything in BLUE because I don't think I need to explain how obsessed you are with that colour. At this point, I'm convinced you would reject a perfectly good gift just because it isn't blue. 😭💙",
+  "On a serious note, I am proud of you for overcoming everything life threw your way this year (in the small amount of time I've known you). And I'm grateful to have seen you crying and to have come and talked to you that day. I hope you know that you never have to pretend to be okay around me. You can always talk, rant, cry or simply sit in silence.",
+  'We\'ve come a long way from the girl who sat behind me and yelled "Civic sense!" for every answer in Eco class, and BABYGIRL, your obsession with Gowtham Sir 😭. Paapa, he is very old ma. PLEASE. I still don\'t understand what goes on in that little head of yours.',
+  "And I hope you make it to the Indian team one day and make us proud (like we aren't already). I genuinely hope you get to live that dream, and I better be there to witness it. This is definitely for the free tickets and VIP access you could get us…😁. Don't forget us when you become famous, okay? I'll be the first one reminding everyone that I knew you before you became a celebrity.",
+  "And you seriously need to stop wearing heels everywhere. It's not like you can walk steadily in flats, let alone in heels that are like 5 inches high. I'm genuinely concerned about your safety at this point. One wrong step and we'll be taking you to the hospital instead of wherever we're supposed to be going. 😭",
+  "I hope we make a lot more memories together, have countless stupid conversations, go on random outings, eat way too many donuts, watch cricket matches, and argue about the most unnecessary things. I hope we have years of inside jokes that nobody else understands and stories that we'll look back at and laugh about 🥹.",
+  "Thank you for being you, Doll. Thank you for making ordinary days a little more fun and for being someone I can genuinely be myself around. I'm really happy that two random people somehow ended up becoming this close.",
+  'With lots of love,\nSnickyy..💋💖',
+].join('\n\n');
+
+const EVA_DEFAULT_LETTER = [
+  'Heyy Lovee❤️,',
+  'Happiestttt 18thh Birthdayyy my babyy girll✨️💋',
+  'I am soooo proudd of youu for what youve become and youve grown into such a beautiful babyy🥹🥹❤️. The factt that your an adult and growingg up too fastt but still your my clumsyyy little babyy who thinks about others more than yourself and youve been the onee who has alwaysss been there for me no matter what happened😭🫶. Babyy, You always tell what is meant to happen, it will happen and I am saying God wanted us to be together and it was meant for us to meet and it happened🥹 Like meetingg youu was the bestestt thing everr happened in my life🫠😭 Youve heard my stories atleastttt 10000 times and still hearing all my yappingg idkk how do you handlee mee istgg😭 like Thankkk youu for coming into my life wifeyy💗✨️',
+  "1st week of September is when I met youu... in the dome with oggyy and we just introduced ourselves. That was the best decision to come to that dome that same time and seeing you there and then meeting you around once in a while, i never imagined you would become my wifeyy at a point where I cant stopp thinking about you when your not around me... like seriouslyy every single time your not around me... I miss youu a lot and small things just reminds me of youu🫠🫠 I know i literally sound like a husband and I am actuallyy emotional right now... But I never ever wanna losee youu i repeat NEVER😭😭😭 its just been 4 months i have met you, yet feels like we've known each other like foreverr🫶",
+  "Its crazy how some people take years to become close while some just walk into your life and they make you feel like home and you are one of them who would just know me if my tone changed or just 1 text which I am sooo happyy and blessed to have youu in my life✨️😭❤️. Your just 1 text of 'Helloooo Babyyy' makes my dayy soo muchhh betterr🫠❤️ . Youve been my partner in crime, my twin, my ' one word and i look at you because we both connect at the same timee', our late night convos and every laugh of ourss, uss beingg crazyy and annoyingg irfan, your my everything wifeyyy❤️ ALWAYS REMEMBER I AM ALWAYS THERE FOR YOU NO MATTER... I will be there by your side always🫶🫶.. I might not be there for youu in your Happiestttt days but for sure i will be there in your bad days. I hope God never separate us😭🫶",
+  'Cheers to 18🥂 and I hope you have wonderful and blessed year ahead my love. We have to make manyyy moree memories so that I can tell our kidss about our love storyy👀👀 I am yourss and your minee babyy girl alwayss🥹💋',
+  'I LOVEE YOUUUU SOOO MUCHHH MY CHOCOLATEE BABYYY💋💋❤️',
+  'ALWAYSS AND FOREVER🥹❤️',
+  'Evaaaa',
+].join('\n\n');
+
+const SHAHUL_DEFAULT_LETTER = [
+  '🤍🫶🏻✨First of all, happiest birthday Sonaa ! 🫶🏻 Unna maari oru friend en life la kedaichadhu honestly romba special. College la unnoda friendship enakku kedaicha one of the best things. Un kooda spend panra ovvoru moment, namma pesura silly things, sirikkura moments, kalaaikura moments ellame enakku romba precious,adhum illamaa irfan Patti pesuradhu ellam eyy Romba funn irudhuchi . Nee just en friend mattum illa, enakku romba close ah irukkura oru person. 💌💌💌Sometimes words la solla mudiyadha alavukku nee enakku important. Eppovume ipdiye happy ah iru, un face la irukkura smile mattum eppovume maraiya koodadhu. Un life la nee nenakkura ellame nadakkanum, un dreams ellame fulfil aaganum. Evlo problems vandhalum strong ah face pannu, because nee deserve panradhu happiness mattum dhaan. Edhum think panna dhaa seriya aprm past ahh marandhu Serii future matum think pannu .Namma friendship college mudinja apramum ipdiye continue aaganum. Future la evlo busy aanaalum namma memories and friendship marakka koodadhu. Unna eppovume tease pannite iruppen, sometimes sanda poduven, but adhellam namma friendship oda part. Thank you for being such a beautiful part of my college life. Once again happiest birthday Sona ma 🤍🤍🤍stay blessed, stay happy and keep shining always! 🫂✨',
+  '-Thangamana paiyan shahul',
+].join('\n\n');
+
+const OGGY_DEFAULT_LETTER = [
+  'Hiiiiiiiiii sonakshiiiiiiiiii!!!!',
+  'even though we have not been so close but i remember the very first time i spoke to you to follow me on Instagram and also called u the goat! because you are oneeeee!!!!!!',
+  'honestly I’m very greatful to have you in my life.',
+  'i really wish all your problems are mine and all my happiness is yours, i wish you the best in life and really want to see u wearing the indian jersey!',
+  'life would be really incomplete without knowing that my GOAT is such a wonderful and sweet person.',
+  'HAPPY HAPPY HAPPY BIRTHDAYYYYYYYYYYYYYYY!!!!',
+  'U are really dear to me and i will not let anyone or anything hurt you in my presence and will always be there to protect you as your elder brother!',
+  'sniggy will add some sense to your head because i myself lack that so don’t expect mature shit from me hehehehehe.',
+  'i will be there with u whenever you need me and hope you are enjoying todays day!!!!!!',
+  'I LOVE YOU SO MUCHHHHH CHOTUUUUU!',
+  'WITH LOTS AND LOTS OF GAY ADVICE AND LOVE',
+  'OGGY.',
+].join('\n\n');
+
+const YUSRA_DEFAULT_LETTER = [
+  '🩷🎀',
+  'Before anything I say, Happiest Birthday Sona! 🩷✨',
+  'We met on the first day of college and we got so close. Now you are one of the ones who have a special place in my heart. 💌😚',
+  "I haven't seen a bubbly girl more than you. Such a cutie you're! 🎀 Honestly, it was really difficult to see the girl who always laughed crying 3 months ago. Both of us were taken to different paths but our bond has never vanished. That alone proves how special the bond we share is. I like the way you talk, you smile, your cute expressions and your livelihood. Obviously, your eyes are the best of all! Such pretty eyes you got! 👀🎀",
+  "I would say one thing very much and deeply. Sometimes, life takes us to a very difficult phase just to bless us with something so much better than what it had provided. Saw you crying, sobbing, and healing, but haven't seen a girl stronger than you. I am so proud of you for passing this phase and now you're in the best place you needed! 💪🏻🩷",
+  "I hope you have a very robust b'day today! May God bless you with a lot of joy and strength. No matter where our lives take us to, I would like to share this special bond always! Lastly, never hesitate to tell me about your challenges cuz I will strongly be there for you always! 🫶🏻💋",
+  "Once again, wish you a very special b'day today, cutiepie! 💌🫶🏻 May you receive all the happiness you deserve. Especially, God this gurl cuz she is a very joyful gurlll and has gone through so much. 🤍",
+  'Stay happy, stay strong and keep shining always, future cricketer! 🩷🏏',
+  '-Yusra',
+].join('\n\n');
+
+const DEEKSHITH_DEFAULT_LETTER = [
+  'To my cutest Sonakshi, 💗🎀',
+  'Happy Birthday in my cutie! 🥹💕',
+  "I don't think words are ever enough to tell you how special you are to me, but today I just want to try. I'm so, so blessed to have someone like you in my life. You're not just my best friend, you're one of those little blessings that make life a lot more beautiful. 🫶🏻🫀",
+  "Honestly, I'm so grateful that I have such a cutie in my life. Your existence itself is something precious to me, and I hope you never forget how much you mean to me. No matter what happens in life, whether it's your lowest days, your happiest moments, your tears, your laughter, your silence or your chaos, I'll always be there for you. You don't have to face everything alone, okay? ❤️😃",
+  "Even if life gets difficult, even if things change, even if we have bad days, I want you to know that my care and love for you won't disappear. I'll always be cheering for you, supporting you, listening to you, and reminding you of how precious you are whenever you forget it. 🥹🫂",
+  'You deserve the softest happiness, the biggest smiles, the most beautiful dreams and all the love this world can give. I hope your 5th December is filled with happiness that stays in your heart forever. 🎂✨',
+  "And remember one thing, my cutie — I'll always be with you, through your lows and highs, through thick and thin. I'm blessed to have such a cutie as my best friend, and I wouldn't trade this friendship for anything. 💗🙂‍↕️",
+  'Deekshu loves you so, so much, Sonakshi. 🥹🩷 Never stop smiling, never doubt your worth, and never forget that you have someone who cares for you a whole lot.',
+  'Happy Birthday, my cutest bestie! 🎀💗🫂💋🫶🏼',
+  'Forever your Deekshu. ❤️',
+].join('\n\n');
+
+const SOWJANYA_DEFAULT_LETTER = [
+  'Happy Birthday to my favourite humannnn!❤️',
+  '8 years of friendship, countless memories, endless laughter, emotional breakdowns (very similar in that😂) and everything in between. I honestly don’t know how to put into words how much you mean to me. You’ve been there through my highest highs and lowest lows, seen every version of me and still chosen to stay. You’ve been my constant through so many phases of life and I couldn’t be more grateful to have you.',
+  'You’re not just my best friend, you’re my safe place, my biggest support system and one of the most important people in my life. Thank you for being someone I can always count on, someone who understands me even when I don’t say a word and someone who makes life a little easier just by being in it.',
+  'If there’s one thing I’m sure of, it’s that I never want a version of my life where I don’t have you in it. Eight years down and I hope we have a lifetime of memories, adventures, laughter and growing together ahead of us.',
+  'Never forgetting our memorable 5 years of sitting together in classrooms, making fun of you (with inniyan and our list)😂.',
+  'May you keep hitting sixes, breaking records and chasing every dream that comes your way. May life always be your biggest winning innings, both on and off the field!',
+  'I hope life gives you all the happiness you deserve because nobody deserves it more. No matter where life takes us or how much things change, you’ll always have a special place in my heart.💞',
+  'I love you more than words could ever explain. Happiestttt Birthdayyyy, myy babyyyy! ❤️🧿',
+  'Sowjanya',
+].join('\n\n');
+
+const ROHAN_DEFAULT_LETTER = [
+  'Happy Birthday, Sonakshi! ❤️🎂',
+  "It's actually crazy how we went from being complete strangers to becoming such good friends. All because of two idiots, we somehow had issues even before seeing each other's faces or properly knowing each other. And yeah, I'm still sorry for that video ahh! 😭",
+  'Honestly, I never imagined our bond would turn out this crazy. I still remember our first proper conversation. We barely knew each other, yet somehow ended up chatting for an entire hour. And that juice incident, the idiot who brought it for you but somehow I ended up getting it 😂.',
+  "As we started talking, we realised how much we had in common. Both of our roots are from West Bengal, and the craziest part? We're both practically professional cricketers and have played for the same club, just at different times. Like seriously, what are the odds? 😭",
+  "It's funny to think about how our story started with so much confusion and anger, and look at us now. A lot has happened in just 2–3 months, but honestly, these have also been some of the best months with some really unforgettable memories.",
+  "Thank you for all the conversations, laughs, random moments and memories. I'm genuinely glad that things turned out the way they did.",
+  'Wishing you a happy, great, wonderful, cheerful and creamy birthday! 😂🎂❤️',
+  'Stay the same, keep smiling and have the best day!',
+  'With love (and a little bit of headache),\nRohan Sahoo ❤️😂',
+].join('\n\n');
+
+const SHEERSH_DEFAULT_LETTER = [
+  'Dear Sonakshi, ❤️🎀',
+  'Sabse pehle toh Happiest Birthday, meri chhoti si bachchi! 🥳❤️',
+  'Yaar Sonakshi, tu sach mein ek alag hi piece hai! 😂 Kabhi-kabhi toh lagta hai ki tu badi ho hi nahi paayi. Abhi bhi ek chhoti si bachchi hai jo har waqt masti karne, hasne-hasaane aur sabko pareshan karne ke mission par rehti hai.',
+  'Teri harkatein dekhkar kabhi hasi aati hai, toh kabhi lagta hai ki bhai, is bachchi ko sambhalega kaun! Fir uske baad Irfan yaad aa jaata hai. 🤣',
+  'Honestly, life would be a little less fun without your crazy little antics! 😂',
+  'Aur haan, Cricket! 🏏 Tera favourite hai, ye toh sabko pata hai. Cricket ki baat aate hi tere andar alag hi energy aa jaati hai. Lagta hai jaise duniya mein bas cricket hi sab kuch hai. 😂 Kabhi batting, kabhi bowling aur kabhi cricket ke naam par apni alag hi commentary shuru!',
+  'Aur teri masti ka toh kya hi kehna! Tu jahan hoti hai, wahan shanti rehna almost impossible hai. Teri nautanki, teri baatein aur tera bachpana hi tujhe itna special banata hai.',
+  "Never lose that crazy, childish and fun-loving side of yours because that's what makes you YOU!❤️",
+  'Jokes apart, Sonakshi, tu ek bahut hi chhoti si aur mast insaan hai. Teri ye chhoti-chhoti harkatein, tera funny nature aur teri positive energy hamesha yaad rehne wali hain.',
+  'Bas meri yahi wish hai ki teri life hamesha khushiyon se bhari rahe. Tere saare dreams poore hon, tujhe har jagah success mile aur tu hamesha aise hi hasti-muskurati rahe.',
+  'May you achieve everything you wish for, keep smiling, keep shining and keep annoying everyone around you! 😂❤️',
+  'Once again, Happy Birthday, Chhoti Bachchi! 🎂❤️',
+  'Aur haan, thodi badi ho ja ab! Har waqt bachchi bani rehti hai! 😂',
+  'From your brother\nSheersh Gupta ❤️',
+].join('\n\n');
+
+const RAMYA_DEFAULT_LETTER = [
+  'Happy Birthday, Sonaaa! 🩷🥳',
+  "Wishing you endless happiness, lots of love and success. I'm really glad to have you as a friend. Keep smiling, stay crazy and never stop being yourself. May all your dreams come true and may you always have reasons to smile. Have the best day everrr! Love youuu! ❤️🫂",
+  "I hope this new chapter of your life brings you so many beautiful moments, wonderful opportunities and memories that you'll always look back on with a smile. Never stop being the bubbly, fun and lovely person you are. You deserve every little bit of happiness coming your way, and I hope this year gives you countless reasons to feel proud of yourself.",
+  'Keep shining, Sonaaa. Sending you the biggest hugs and lots and lots of love! 🩷🎀',
+  'With love,\nRamya ♡',
+].join('\n\n');
 
 export const PRIVATE_DEFAULT_CONTRIBUTORS: PrivateContributorSlot[] = NAMED_CONTRIBUTORS.map(
   (person, index) => ({
@@ -321,7 +443,28 @@ export const PRIVATE_DEFAULT_CONTRIBUTORS: PrivateContributorSlot[] = NAMED_CONT
     name: person.name,
     relationship: '',
     starLabel: `#${String(index + 1).padStart(2, '0')}`,
-    letter: '',
+    letter:
+      person.id === 'contributor-snigdha'
+        ? SNIGDHA_DEFAULT_LETTER
+        : person.id === 'contributor-eva'
+        ? EVA_DEFAULT_LETTER
+        : person.id === 'contributor-shahul'
+        ? SHAHUL_DEFAULT_LETTER
+        : person.id === 'contributor-yusra'
+        ? YUSRA_DEFAULT_LETTER
+        : person.id === 'contributor-oggy'
+        ? OGGY_DEFAULT_LETTER
+        : person.id === 'contributor-deekshith'
+        ? DEEKSHITH_DEFAULT_LETTER
+        : person.id === 'contributor-sowjanya'
+        ? SOWJANYA_DEFAULT_LETTER
+        : person.id === 'contributor-rohan'
+        ? ROHAN_DEFAULT_LETTER
+        : person.id === 'contributor-sheersh'
+        ? SHEERSH_DEFAULT_LETTER
+        : person.id === 'contributor-ramya'
+        ? RAMYA_DEFAULT_LETTER
+        : '',
     birthdayWish: '',
     sharedMemory: '',
     optionalSurprise: '',

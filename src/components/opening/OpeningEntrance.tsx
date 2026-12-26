@@ -6,6 +6,7 @@ import {
   BotanicalPetalSvg,
   type FloralTone,
 } from './FloralSvgArtwork';
+import { useSoundtrack } from '../../context/SoundtrackContext';
 
 interface OpeningEntranceProps {
   onEnterUniverse: () => void;
@@ -55,6 +56,7 @@ interface SpiralNodeSpec {
 const TONES: FloralTone[] = ['blush', 'rose', 'lilac', 'ivory', 'champagne'];
 
 export function OpeningEntrance({ onEnterUniverse }: OpeningEntranceProps) {
+  const { startOnEntrance } = useSoundtrack();
   const [exiting, setExiting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isCompactScreen, setIsCompactScreen] = useState(false);
@@ -256,6 +258,7 @@ export function OpeningEntrance({ onEnterUniverse }: OpeningEntranceProps) {
 
   const handleEnterClick = () => {
     if (exiting) return;
+    startOnEntrance();
     setExiting(true);
     window.setTimeout(() => {
       onEnterUniverse();
@@ -557,19 +560,6 @@ export function OpeningEntrance({ onEnterUniverse }: OpeningEntranceProps) {
           </button>
         </motion.div>
       </div>
-
-      {/* Subtle Skip Control for Returning Visitors */}
-      <motion.button
-        type="button"
-        onClick={handleEnterClick}
-        initial={reducedMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 0.65 }}
-        whileHover={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 1.1 }}
-        className="absolute bottom-6 left-6 z-20 text-xs tracking-[0.14em] uppercase text-[#C4B7CE] hover:text-[#E6C79C] transition-colors cursor-pointer"
-      >
-        Skip to Verification
-      </motion.button>
     </motion.main>
   );
 }

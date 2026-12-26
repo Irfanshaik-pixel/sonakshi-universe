@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Cormorant Garamond', Georgia, Cambria, serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-hand: 'Caveat', cursive, serif;
+  --font-display: 'Cormorant Garamond', 'Noto Serif Telugu', 'Noto Serif Tamil', Georgia, Cambria, serif;
+  --font-sans: 'Plus Jakarta Sans', 'Noto Serif Telugu', 'Noto Serif Tamil', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Caveat', 'Noto Serif Telugu', 'Noto Serif Tamil', cursive, serif;
   --color-plum-deep: #110A18;
   --color-plum-surface: #1A1024;
   --color-plum-elevated: #241731;
@@ -44,6 +44,11 @@
 
 .font-hand {
   font-family: var(--font-hand);
+}
+
+.font-chronicle-prose {
+  font-family: 'Cormorant Garamond', 'Noto Serif Telugu', 'Noto Serif Tamil', Georgia, serif;
+  line-height: 1.78;
 }
 
 .text-balance {
@@ -182,6 +187,52 @@
   background-repeat: no-repeat;
 }
 
+@keyframes soundtrackWave {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.soundtrack-wave-1 {
+  animation: soundtrackWave 1.15s ease-in-out infinite;
+}
+
+.soundtrack-wave-2 {
+  animation: soundtrackWave 0.92s ease-in-out 0.18s infinite;
+}
+
+.soundtrack-wave-3 {
+  animation: soundtrackWave 1.28s ease-in-out 0.34s infinite;
+}
+
+@keyframes petalDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 0.55;
+    transform: translate3d(var(--petal-drift-x, 40px), 52vh, 0) rotate(145deg);
+  }
+  90% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--petal-drift-x, 40px) * 1.45), 108vh, 0) rotate(290deg);
+  }
+}
+
+.animate-petal-drift {
+  animation: petalDrift var(--petal-dur, 30s) linear var(--petal-delay, 0s) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -194,5 +245,285 @@
   .title-champagne-shimmer {
     background-position: 50% 50%;
     animation: none;
+  }
+  .soundtrack-wave-1,
+  .soundtrack-wave-2,
+  .soundtrack-wave-3 {
+    animation: none;
+    transform: scaleY(0.75);
+  }
+  .animate-petal-drift {
+    animation: none;
+    display: none;
+  }
+  .animate-atrium-ray,
+  .animate-atrium-mote,
+  .animate-atrium-breath,
+  .animate-atrium-vignette,
+  .animate-portal-glow,
+  .animate-rune-glow,
+  .animate-portal-seam,
+  .animate-sanctum-arc,
+  .animate-relic-float,
+  .animate-seal-shimmer,
+  .animate-pedestal-sweep,
+  .animate-sanctum-ring {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@keyframes atriumBreath {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.015);
+  }
+  50% {
+    transform: translate3d(0, -0.8%, 0) scale(1.055);
+  }
+}
+
+.animate-atrium-breath {
+  animation: atriumBreath 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes atriumVignetteBreath {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-atrium-vignette {
+  animation: atriumVignetteBreath 9s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes atriumRaySweep {
+  0%, 100% {
+    opacity: var(--ray-min-op, 0.42);
+    transform: rotate(var(--ray-rot, -16deg)) translate3d(-4%, 0, 0) scaleX(0.92);
+  }
+  50% {
+    opacity: var(--ray-max-op, 0.85);
+    transform: rotate(var(--ray-rot, -16deg)) translate3d(4%, 0, 0) scaleX(1.1);
+  }
+}
+
+.animate-atrium-ray {
+  animation: atriumRaySweep var(--ray-dur, 13s) ease-in-out var(--ray-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes atriumMoteDrift {
+  0% {
+    opacity: 0.14;
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  35% {
+    opacity: 0.82;
+    transform: translate3d(var(--mote-dx, 14px), var(--mote-dy, -28px), 0) scale(1.15);
+  }
+  70% {
+    opacity: 0.42;
+    transform: translate3d(calc(var(--mote-dx, 14px) * -0.5), calc(var(--mote-dy, -28px) * 1.55), 0) scale(0.95);
+  }
+  100% {
+    opacity: 0.14;
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+}
+
+.animate-atrium-mote {
+  animation: atriumMoteDrift var(--mote-dur, 11s) ease-in-out var(--mote-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes portalGlowPulse {
+  0%, 100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-portal-glow {
+  animation: portalGlowPulse var(--glow-dur, 5.2s) ease-in-out var(--glow-delay, 0s) infinite;
+  will-change: opacity;
+}
+
+@keyframes runeGlow {
+  0%, 100% {
+    opacity: 0.58;
+    filter: drop-shadow(0 0 0px rgba(245, 216, 150, 0));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px var(--rune-glow-color, rgba(245, 216, 150, 0.55)));
+  }
+}
+
+.animate-rune-glow {
+  animation: runeGlow 4.6s ease-in-out var(--rune-delay, 0s) infinite;
+  will-change: opacity, filter;
+}
+
+@keyframes portalSeamFlow {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-portal-seam {
+  animation: portalSeamFlow 3.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes sanctumArcPulse {
+  0%, 100% {
+    stroke-opacity: 0.62;
+  }
+  50% {
+    stroke-opacity: 1;
+  }
+}
+
+.animate-sanctum-arc {
+  animation: sanctumArcPulse 4.2s ease-in-out var(--arc-delay, 0s) infinite;
+}
+
+@keyframes relicFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.animate-relic-float {
+  animation: relicFloat 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes sealShimmer {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.65;
+  }
+  42% {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(130%);
+    opacity: 0;
+  }
+}
+
+.animate-seal-shimmer {
+  animation: sealShimmer 5.6s ease-in-out var(--shimmer-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes pedestalAmbientSweep {
+  0%, 100% {
+    transform: translate3d(-14%, 0, 0);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(14%, 0, 0);
+    opacity: 0.44;
+  }
+}
+
+.animate-pedestal-sweep {
+  animation: pedestalAmbientSweep 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes sanctumRingSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-sanctum-ring {
+  animation: sanctumRingSlow 96s linear infinite;
+}
+
+/* ==========================================================================
+   PRINT / MEMORY BOOK STYLESHEET (only active during window.print() / Print-to-PDF)
+   ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 18mm 16mm 20mm 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1f1416 !important;
+    overflow: visible !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .film-grain::after {
+    display: none !important;
+  }
+
+  .memory-book-print-root {
+    display: block !important;
+    background: #ffffff !important;
+    color: #1f1416 !important;
+  }
+
+  .memory-book-cover {
+    min-height: 245mm;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .memory-book-section {
+    break-before: auto;
+  }
+
+  .memory-book-section-heading,
+  .memory-book-letter-header {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Keep short entries intact without clipping multi-paragraph letters */
+  .memory-book-keep-together {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .memory-book-letter-flow {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .memory-book-paragraph {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    orphans: 3;
+    widows: 3;
   }
 }

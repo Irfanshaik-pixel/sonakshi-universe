@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Cake, Film, Flame, Music, Plus } from 'lucide-react';
+import { Cake, Film, Flame, Music } from 'lucide-react';
 import { useUniverse } from '../context/UniverseContext';
 import { markChapterPathVisited } from '../data/chaptersCatalog';
 import { isSafeMediaUrl } from '../lib/mediaUtils';
 import { ambientScore } from '../lib/ambientAudio';
-import type { MediaCategory, RelatedChapter } from '../types/archive';
 import { BirthdayCakeSvg, CarnationSvg } from '../components/chapters/ChapterArtwork';
 import { BloomingPeonySvg } from '../components/opening/FloralSvgArtwork';
 import { CountdownDigits } from '../components/CountdownSection';
@@ -17,18 +16,11 @@ import {
   MediaLightboxModal,
   type LightboxSlide,
 } from '../components/media/EditorialMedia';
+import { MemoryKeepsakeBar } from '../components/keepsake/MemoryKeepsakeBar';
 import { ChapterFooterPager } from '../components/navigation/ChapterFooterPager';
 
-export function Page07DecemberSix({
-  onOpenMediaUpload,
-}: {
-  onOpenMediaUpload?: (preset: {
-    chapter: RelatedChapter;
-    category: MediaCategory;
-    subSlot?: string;
-  }) => void;
-}) {
-  const { siteContent, mediaItems, isAdmin } = useUniverse();
+export function Page07DecemberSix() {
+  const { siteContent, mediaItems } = useUniverse();
   const reducedMotion = Boolean(useReducedMotion());
   const [candlesLit, setCandlesLit] = useState<boolean[]>([true, true, true, true, true]);
   const [scorePlaying, setScorePlaying] = useState(false);
@@ -106,7 +98,7 @@ export function Page07DecemberSix({
 
   return (
     <main
-      className="min-h-screen relative overflow-hidden"
+      className="min-h-screen relative overflow-x-clip"
       style={{
         background:
           'radial-gradient(ellipse 85% 55% at 50% 8%, #311734 0%, #1C0F25 54%, #100816 100%)',
@@ -166,22 +158,6 @@ export function Page07DecemberSix({
                 Birthday Photo Montage
               </h2>
             </div>
-            {isAdmin && onOpenMediaUpload && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenMediaUpload({
-                    chapter: 'chapter_07',
-                    category: 'birthday_montage',
-                    subSlot: 'montage',
-                  })
-                }
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E6C79C]/15 border border-[#E6C79C]/40 text-xs text-[#E6C79C] hover:bg-[#E6C79C]/25 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Montage Photo</span>
-              </button>
-            )}
           </div>
 
           {slides.length > 0 ? (
@@ -213,14 +189,6 @@ export function Page07DecemberSix({
               title="Birthday Photo Montage"
               description="No montage photos uploaded yet."
               aspectClass="aspect-[16/9]"
-              isAdmin={isAdmin}
-              onAdminUpload={() =>
-                onOpenMediaUpload?.({
-                  chapter: 'chapter_07',
-                  category: 'birthday_montage',
-                  subSlot: 'montage',
-                })
-              }
             />
           )}
         </section>
@@ -237,23 +205,6 @@ export function Page07DecemberSix({
                 {filmSection?.title || 'Birthday Video Montage'}
               </h2>
             </div>
-
-            {isAdmin && onOpenMediaUpload && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenMediaUpload({
-                    chapter: 'chapter_07',
-                    category: 'birthday_montage',
-                    subSlot: 'montage_film',
-                  })
-                }
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F2B8C6]/15 border border-[#F2B8C6]/40 text-xs text-[#F2B8C6] hover:bg-[#F2B8C6]/25 cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Video</span>
-              </button>
-            )}
           </div>
 
           {filmSection?.videoUrl && isSafeMediaUrl(filmSection.videoUrl, false) ? (
@@ -283,14 +234,6 @@ export function Page07DecemberSix({
               description="No birthday video uploaded yet."
               kind="video"
               aspectClass="aspect-video"
-              isAdmin={isAdmin}
-              onAdminUpload={() =>
-                onOpenMediaUpload?.({
-                  chapter: 'chapter_07',
-                  category: 'birthday_montage',
-                  subSlot: 'montage_film',
-                })
-              }
             />
           )}
         </section>
@@ -380,6 +323,13 @@ export function Page07DecemberSix({
           <p className="text-[11px] tracking-[0.2em] uppercase text-[#E6C79C]/80 pt-2">
             {closingNote?.signature || 'sonakshibirthday.online · December 6, 2026'}
           </p>
+        </section>
+
+        <section
+          aria-label="Save December 6 chapter"
+          className="rounded-2xl border border-[#E6C79C]/22 bg-black/24 px-5 py-4"
+        >
+          <MemoryKeepsakeBar memoryId="chapter_07" label="December 6 · It's Your Day, Sonakshi" />
         </section>
       </div>
 

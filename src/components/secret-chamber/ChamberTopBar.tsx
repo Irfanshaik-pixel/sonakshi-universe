@@ -10,6 +10,7 @@ export function ChamberTopBar({
   backLabel,
   contextLabel,
   progressMode = 'levels',
+  progressSummary,
   showNotebookButton = false,
   onAfterReset,
 }: {
@@ -17,6 +18,7 @@ export function ChamberTopBar({
   backLabel: string;
   contextLabel?: string;
   progressMode?: 'levels' | 'level1-puzzles';
+  progressSummary?: string;
   showNotebookButton?: boolean;
   onAfterReset?: () => void;
 }) {
@@ -33,9 +35,10 @@ export function ChamberTopBar({
   const devResetVisible = searchParams.get('dev') === '1' || brandTapCount >= 3;
 
   const progressText =
-    progressMode === 'level1-puzzles'
+    progressSummary ??
+    (progressMode === 'level1-puzzles'
       ? `${progress.completedPuzzleIds.length} / 5 Puzzles`
-      : `${progress.completedLevels.length} / 5 Unsealed`;
+      : `${progress.completedLevels.length} / 5 Unsealed`);
 
   const handleReset = () => {
     chamberAudio.playLockMechanism();
